@@ -303,7 +303,7 @@ export const documentoOpenApi = (config: AppConfig): OpenAPIObject => {
             'confirmo. El indice de shock, el resultado y el estadio no viajan: se recalculan con ',
             'esas reglas. Todas las claves de `medicion` son obligatorias (las opcionales van en ',
             '`null`); la sistolica debe ser mayor que la diastolica y hay techos absolutos ',
-            '(10.000 mL; 300 mmHg y 300 lpm; temperatura 25,0 a 45,0 °C; hemoglobina 1,0 a 30,0 ',
+            '(0 a 3.000 mL; 300 mmHg y 300 lpm; temperatura 32,0 a 43,0 °C; hemoglobina 1,0 a 30,0 ',
             'g/dL). Una medicion no se corrige ni se borra: una ya guardada que llega distinta ',
             'responde 422 `HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 mediciones. La ',
             'app envia siempre el cuerpo completo, con todas sus mediciones.',

@@ -83,11 +83,11 @@ const esMedicamento = (codigo: CodigoActuacion): boolean =>
  * porque es quien responde por lo que acepta la base.
  */
 export const TECHOS_MEDICION = {
-  sangradoMlMaximo: 10_000,
+  sangradoMlMaximo: 3_000,
   presionMaxima: 300,
   frecuenciaCardiacaMaxima: 300,
-  temperaturaMinimaC: 25,
-  temperaturaMaximaC: 45,
+  temperaturaMinimaC: 32,
+  temperaturaMaximaC: 43,
   hemoglobinaMinimaGdl: 1,
   hemoglobinaMaximaGdl: 30,
   versionReglasMaximo: 60,

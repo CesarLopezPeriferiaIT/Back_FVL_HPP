@@ -200,7 +200,7 @@ describe('un decimal en temperatura y hemoglobina (D3-12)', () => {
   });
 
   it('acepta los valores con un decimal que se escriben distinto en coma flotante', () => {
-    for (const valor of [36.1, 36.7, 37.3, 38.9, 25.3, 44.9]) {
+    for (const valor of [36.1, 36.7, 37.3, 38.9, 32.3, 42.9]) {
       expect(conCampos({ temperaturaC: valor })).toBeNull();
     }
   });

@@ -61,7 +61,7 @@ export const crearRutaDocumentacion = (config: AppConfig): ExpressRouter => {
     aplicarPoliticaDeDocumentacion,
     swaggerUi.serve,
     swaggerUi.setup(documento, {
-      customSiteTitle: 'Microservicio de login - Fundacion Valle del Lili',
+      customSiteTitle: 'Microservicio HPP - Fundacion Valle del Lili',
       swaggerOptions: {
         displayRequestDuration: true,
         persistAuthorization: false,

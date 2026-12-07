@@ -125,14 +125,14 @@ const conUnDecimal = (minimo: number, maximo: number): Arbitrary<number> =>
 export const medicion = (): Arbitrary<MedicionDto> =>
   fc
     .record({
-      sangradoMl: fc.integer({ min: 0, max: 10_000 }),
+      sangradoMl: fc.integer({ min: 0, max: 3_000 }),
       metodo: fc.option(fc.constantFrom(...METODOS_MEDICION), { nil: null }),
       tiempoSangrado: fc.constantFrom(...TIEMPOS_SANGRADO),
       tonoAnormal: fc.option(fc.boolean(), { nil: null }),
       tas: fc.integer({ min: 2, max: 300 }),
       tad: fc.integer({ min: 1, max: 299 }),
       fc: fc.integer({ min: 1, max: 300 }),
-      temperaturaC: fc.option(conUnDecimal(25, 45), { nil: null }),
+      temperaturaC: fc.option(conUnDecimal(32, 43), { nil: null }),
       sensorio: fc.option(fc.constantFrom(...SENSORIOS), { nil: null }),
       perfusion: fc.option(fc.constantFrom(...PERFUSIONES), { nil: null }),
       llenadoCapilar: fc.option(fc.constantFrom(...LLENADOS_CAPILARES), { nil: null }),

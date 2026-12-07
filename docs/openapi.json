@@ -1,0 +1,2022 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Microservicio HPP",
+        "version": "v1",
+        "description": "API de sincronizacion de la atencion de hemorragia posparto (HPP) de la Fundacion Valle\ndel Lili.\n\nTodas las rutas de negocio cuelgan del prefijo versionado del ambiente en el que se\npublica el servicio. Las respuestas usan el formato estandar `message`, `error`, `code` y\n`data`, con `code` en cero cuando la operacion fue exitosa.\n\nEste servicio no emite credenciales: la API Key (cabecera `X-API-Key`, alcance `hpp:sync`)\ny el token de acceso (cabecera `Authorization`) los emite el microservicio de login."
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Ambiente dev"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Servicio",
+            "description": "Informacion y estado del servicio."
+        },
+        {
+            "name": "HPP",
+            "description": "Sincronizacion de la atencion de hemorragia posparto desde la app movil."
+        }
+    ],
+    "components": {
+        "headers": {
+            "RetryAfter": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "securitySchemes": {
+            "ApiKey": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key",
+                "description": "Credencial del cliente. La emite el microservicio de login al registrar la instalacion; aqui solo se valida contra su hash SHA-256."
+            },
+            "Bearer": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "description": "Token de acceso del usuario, con vigencia de 15 minutos."
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": "string",
+                        "description": "Identificador estable del error."
+                    },
+                    "detalles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Detalle de cada incidencia detectada."
+                    }
+                },
+                "required": [
+                    "codigo",
+                    "detalles"
+                ]
+            },
+            "Respuesta": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Texto legible del resultado."
+                    },
+                    "error": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Error"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Detalle del error, o null cuando la operacion fue exitosa."
+                    },
+                    "code": {
+                        "type": "integer",
+                        "description": "Cero en exito, o el codigo HTTP equivalente en error."
+                    },
+                    "data": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "message",
+                    "error",
+                    "code",
+                    "data"
+                ]
+            },
+            "RespuestaError": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Texto legible del resultado."
+                    },
+                    "error": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Error"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Detalle del error, o null cuando la operacion fue exitosa."
+                    },
+                    "code": {
+                        "type": "integer",
+                        "description": "Cero en exito, o el codigo HTTP equivalente en error."
+                    },
+                    "data": {
+                        "type": "null"
+                    }
+                },
+                "required": [
+                    "message",
+                    "error",
+                    "code",
+                    "data"
+                ]
+            },
+            "RespuestaSincronizacion": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Texto legible del resultado."
+                    },
+                    "error": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Error"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Detalle del error, o null cuando la operacion fue exitosa."
+                    },
+                    "code": {
+                        "type": "integer",
+                        "description": "Cero en exito, o el codigo HTTP equivalente en error."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "version": {
+                                "type": "string",
+                                "description": "Version de la atencion en el servidor: 8 bytes en base64. Se envia como `versionBase` en el siguiente envio.",
+                                "example": "AAAAAAAAAAE="
+                            },
+                            "estado": {
+                                "type": "string",
+                                "enum": [
+                                    "APLICADA"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "version",
+                            "estado"
+                        ]
+                    }
+                },
+                "required": [
+                    "message",
+                    "error",
+                    "code",
+                    "data"
+                ]
+            },
+            "RespuestaConflictoSincronizacion": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "description": "Texto legible del resultado."
+                    },
+                    "error": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/Error"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Detalle del error, o null cuando la operacion fue exitosa."
+                    },
+                    "code": {
+                        "type": "integer",
+                        "description": "Cero en exito, o el codigo HTTP equivalente en error."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "versionServidor": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Version actual de la atencion en el servidor."
+                            },
+                            "resumen": {
+                                "type": "object",
+                                "properties": {
+                                    "eventos": {
+                                        "type": "integer",
+                                        "description": "Eventos que el servidor ya tiene."
+                                    },
+                                    "estados": {
+                                        "type": "integer",
+                                        "description": "Estados que el servidor ya tiene."
+                                    },
+                                    "cerrada": {
+                                        "type": "boolean",
+                                        "description": "La atencion ya esta cerrada en el servidor."
+                                    }
+                                },
+                                "required": [
+                                    "eventos",
+                                    "estados",
+                                    "cerrada"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "versionServidor",
+                            "resumen"
+                        ]
+                    }
+                },
+                "required": [
+                    "message",
+                    "error",
+                    "code",
+                    "data"
+                ]
+            }
+        }
+    },
+    "paths": {
+        "/": {
+            "get": {
+                "tags": [
+                    "Servicio"
+                ],
+                "summary": "Informacion del servicio",
+                "description": "Responde siempre con el nombre del servicio, su version y el ambiente. La raiz nunca devuelve 404 para que el escaner de seguridad pueda evaluarla.",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Servicio disponible.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Respuesta"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "tags": [
+                    "Servicio"
+                ],
+                "summary": "Estado de salud",
+                "description": "Ruta usada por el healthcheck del contenedor.",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "Servicio saludable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Respuesta"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health/ready": {
+            "get": {
+                "tags": [
+                    "Servicio"
+                ],
+                "summary": "Disponibilidad para atender",
+                "description": "Consulta la base de datos (con un tope de tiempo y un resultado que se reutiliza unos segundos). Responde solo `{ estado }`: nunca revela el motivo de un fallo. Mientras el servicio se apaga responde 503 para que el balanceador deje de enviarle trafico.",
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "El servicio puede atender.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Respuesta"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "El servicio no esta disponible (NO_DISPONIBLE).",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/RetryAfter"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/backend/dev/v1/hpp/atenciones/{atencionId}": {
+            "put": {
+                "tags": [
+                    "HPP"
+                ],
+                "summary": "Sincroniza una atencion",
+                "description": "Crea o actualiza una atencion completa (estados, eventos y auditoria de datos criticos) desde la app. El servidor \nsolo agrega: nunca borra ni modifica lo ya registrado. Cada envio es idempotente por la \ncabecera `Idempotency-Key`: repetir el mismo envio responde 200 con la misma version.\n\n`versionBase` es la version que la app conocia (`null` si la atencion es nueva). Si \nya no es la actual, responde 409 con la version del servidor y un resumen para que la \napp sincronice de nuevo.\n\nLimites: el cuerpo admite hasta 1048576 bytes; cada instalacion puede hacer 60 envios por minuto (429 al superarlo); el servicio atiende 25 envios a la vez y deja 50 esperando (503 con Retry-After si se llena). Un 503 es transitorio: el cliente debe esperar lo que indica Retry-After.\n\nLa API Key necesita el permiso `hpp:sync`. La atencion solo la puede enviar el \nusuario que la creo. El cuerpo no lleva datos de identidad de la paciente: solo su fecha \nde nacimiento y su peso, que viajan en el detalle del evento de inicio (`inicio`) y se \ncorrigen con un evento de correccion; cada cambio de esos datos queda en `auditoria` \n(valor anterior, valor nuevo y hora del dispositivo; el actor sale del token y la hora de \nrecepcion la pone el servidor). La auditoria solo se agrega: un registro ya guardado \nque llega distinto responde 422 `HPP_AUDITORIA_MODIFICADA`.\n\nUna medicion confirmada (UoW-HU-03) viaja como evento `HPP_MEDICION` con el detalle \n`medicion`: lo que la persona digito (sangrado, tiempo, presion, frecuencia, \ntemperatura, estado clinico y hemoglobina) y la version de las reglas con que se \nconfirmo. El indice de shock, el resultado y el estadio no viajan: se recalculan con \nesas reglas. Todas las claves de `medicion` son obligatorias (las opcionales van en \n`null`); la sistolica debe ser mayor que la diastolica y hay techos absolutos \n(0 a 3.000 mL; 300 mmHg y 300 lpm; temperatura 32,0 a 43,0 \u00b0C; hemoglobina 1,0 a 30,0 \ng/dL). Una medicion no se corrige ni se borra: una ya guardada que llega distinta \nresponde 422 `HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 mediciones. La \napp envia siempre el cuerpo completo, con todas sus mediciones.\n\nLa activacion del equipo (UoW-HU-11, contrato v4) viaja como evento `HPP_ACTIVACION` con \nel detalle `activacion`: `equipoDefinido` (el \u00abHecho\u00bb de P-07; la hora es la del evento) \ny `lider`, una linea opcional de hasta 40 caracteres con el nombre o el rol (letras, \ndigitos, espacios y `. , ' ( ) / -`; en `null` si no se escribio). El primer evento no \ncorrige a otro; cada cambio posterior es un evento nuevo que corrige al anterior. No \nlleva version de parametros ni de contenido. Cada cambio del lider queda en `auditoria` \ncon el campo `LIDER`. Una atencion admite hasta 100 eventos de activacion.\n\nEl contacto con el Hospital Padrino (UoW-HU-13, contrato v5) viaja como evento \n`CONTACTO` con el detalle `contacto`: `motivo`, que dice a que aviso responde el \u00abHecho\u00bb \n(`CONFIRMACION_HPP` en P-05, `ESTADIO` en P-07); la hora es la del evento. No viaja \nningun dato de la paciente ni el numero marcado: la app solo deja constancia de la hora. \nUn contacto nunca corrige a otro evento ni lleva version de parametros o de contenido, y \nno se modifica: uno ya guardado que llega distinto responde 422 `HPP_EVENTO_MODIFICADO`. \nUna atencion admite varios, hasta 50. La app y el servidor deben desplegarse juntos: \nun servidor anterior a la version 5 rechaza la clase `CONTACTO` con 400.\n\nLos pasos A-B-C del protocolo de estadio y sus medicamentos (UoW-HU-14, contrato v6) \nviajan como eventos `ACTUACION` con el detalle `actuacion`: `dominio` (`HPP_AB_CDE`; \n`HPP_SEGUNDA_LINEA` desde la version 7), `codigo` del catalogo, `realizada`, `via` (solo el misoprostol: \n`SUBLINGUAL` o `INTRARRECTAL`) y `dosisOrdinal` (solo los medicamentos: el numero de la \nadministracion). La hora es la del evento y la dosis es la del protocolo: no viaja. Un \nregistro es `realizada: true` y no corrige a otro; un error nunca se borra: se anula con \nun evento nuevo `realizada: false` que senala al registro equivocado del mismo envio \n(`corrigeEventoId`), con el mismo codigo, via y numero, y con el motivo fijo \n`ERROR_DE_REGISTRO`; cada registro se anula a lo mas una vez. No lleva version de \nparametros ni de contenido y uno ya guardado que llega distinto responde 422 \n`HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 eventos de actuacion. Un \nservidor anterior a la version 6 rechaza la clase `ACTUACION` con 400.\n\nEl diagnostico diferencial 4T, evitar la hipotermia y las medidas ante \u00abNO hay control del \nsangrado\u00bb (UoW-HU-15 y UoW-HU-16, contrato v7) viajan en el mismo evento `ACTUACION`: el \npaso D es `DIAGNOSTICO_4T` y el paso E `EVITAR_HIPOTERMIA` (dominio `HPP_AB_CDE`); el TANN, \nla compresion externa de la aorta y el balon hemostatico (`TANN`, \n`COMPRESION_EXTERNA_DE_LA_AORTA`, `BALON_HEMOSTATICO`) usan el dominio `HPP_SEGUNDA_LINEA`; \nun codigo solo vale en su dominio. El detalle `actuacion` lleva ahora la clave `causas`, \nobligatoria: es `null` en todo evento salvo en la seleccion de causas del diagnostico 4T, \ndonde es la lista de causas marcadas (`TONO`, `TRAUMA`, `TEJIDO`, `TROMBINA`, sin repetir, \ny vacia si se desmarcaron todas). Cada cambio de la seleccion es un evento nuevo y vale la \nultima por hora; una seleccion no se anula (si se anula el \u00abHecho\u00bb del paso D). El servidor \nguarda las causas en `mat_seleccion` (una fila por causa, con su respuesta) y las devuelve \nen el orden del catalogo. La app y el servidor deben desplegarse juntos: un servidor \nanterior a la version 7 rechaza `causas` y el dominio `HPP_SEGUNDA_LINEA` con 400.",
+                "security": [
+                    {
+                        "ApiKey": [],
+                        "Bearer": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "atencionId",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del episodio. Debe ser igual a `atencion.episodioId`.",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "UUID v4 en minuscula que genera la app para cada envio y reutiliza al reintentarlo.",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "versionBase": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z0-9+/]{11}=$"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "atencion": {
+                                        "type": "object",
+                                        "properties": {
+                                            "episodioId": {
+                                                "type": "string",
+                                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                            },
+                                            "visitaId": {
+                                                "type": "string",
+                                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                            },
+                                            "abiertoEn": {
+                                                "type": "string"
+                                            },
+                                            "cerradoEn": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "pasoActual": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "string",
+                                                        "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            },
+                                            "estados": {
+                                                "maxItems": 200,
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string",
+                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                        },
+                                                        "orden": {
+                                                            "type": "integer",
+                                                            "minimum": 1,
+                                                            "maximum": 100000
+                                                        },
+                                                        "estado": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "ABIERTA",
+                                                                "PAUSADA",
+                                                                "REANUDADA",
+                                                                "CERRADA"
+                                                            ]
+                                                        },
+                                                        "ocurridoEn": {
+                                                            "type": "string"
+                                                        },
+                                                        "motivo": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string",
+                                                                    "minLength": 1,
+                                                                    "maxLength": 350
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "continuaAtencion": {
+                                                            "type": [
+                                                                "boolean",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "orden",
+                                                        "estado",
+                                                        "ocurridoEn",
+                                                        "motivo",
+                                                        "continuaAtencion"
+                                                    ],
+                                                    "additionalProperties": false
+                                                }
+                                            },
+                                            "eventos": {
+                                                "maxItems": 1000,
+                                                "type": "array",
+                                                "items": {
+                                                    "oneOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                },
+                                                                "sucedidoEn": {
+                                                                    "type": "string"
+                                                                },
+                                                                "parametroVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "contenidoVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "corrigeEventoId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "motivoCorreccion": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 250
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "clase": {
+                                                                    "type": "string",
+                                                                    "const": "HPP_INICIO"
+                                                                },
+                                                                "inicio": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "complejidad": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "BAJA",
+                                                                                "MEDIANA_ALTA"
+                                                                            ]
+                                                                        },
+                                                                        "nacimientoFecha": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "pesoKg": {
+                                                                            "type": [
+                                                                                "number",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "complejidad",
+                                                                        "nacimientoFecha",
+                                                                        "pesoKg"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "sucedidoEn",
+                                                                "parametroVersionId",
+                                                                "contenidoVersionId",
+                                                                "corrigeEventoId",
+                                                                "motivoCorreccion",
+                                                                "clase",
+                                                                "inicio"
+                                                            ],
+                                                            "additionalProperties": false
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                },
+                                                                "sucedidoEn": {
+                                                                    "type": "string"
+                                                                },
+                                                                "parametroVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "contenidoVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "corrigeEventoId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "motivoCorreccion": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 250
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "clase": {
+                                                                    "type": "string",
+                                                                    "const": "HPP_MEDICION"
+                                                                },
+                                                                "medicion": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "sangradoMl": {
+                                                                            "type": "integer",
+                                                                            "minimum": 0,
+                                                                            "maximum": 3000
+                                                                        },
+                                                                        "metodo": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "BOLSA_GRADUADA",
+                                                                                        "PESO_COMPRESAS",
+                                                                                        "ESTIMACION_VISUAL"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "tiempoSangrado": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "MENOS_DE_2H",
+                                                                                "DOS_HORAS_O_MAS"
+                                                                            ]
+                                                                        },
+                                                                        "tonoAnormal": {
+                                                                            "type": [
+                                                                                "boolean",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "tas": {
+                                                                            "type": "integer",
+                                                                            "minimum": 1,
+                                                                            "maximum": 300
+                                                                        },
+                                                                        "tad": {
+                                                                            "type": "integer",
+                                                                            "minimum": 1,
+                                                                            "maximum": 300
+                                                                        },
+                                                                        "fc": {
+                                                                            "type": "integer",
+                                                                            "minimum": 1,
+                                                                            "maximum": 300
+                                                                        },
+                                                                        "temperaturaC": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "number",
+                                                                                    "minimum": 32,
+                                                                                    "maximum": 43
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "sensorio": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "NORMAL",
+                                                                                        "AGITADA",
+                                                                                        "CONFUSA",
+                                                                                        "LETARGICA_SIN_RESPUESTA"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "perfusion": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "NORMAL",
+                                                                                        "PALIDA_SUDOROSA",
+                                                                                        "CIANOTICA"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "llenadoCapilar": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "HASTA_3_SEG",
+                                                                                        "MAS_DE_3_SEG"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "hemoglobinaEstado": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "MENOR_DE_10",
+                                                                                        "NO_DISPONIBLE"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "hemoglobinaGdl": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "number",
+                                                                                    "minimum": 1,
+                                                                                    "maximum": 30
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "colapsoCoagulopatia": {
+                                                                            "type": [
+                                                                                "boolean",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "versionReglas": {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 60
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "sangradoMl",
+                                                                        "metodo",
+                                                                        "tiempoSangrado",
+                                                                        "tonoAnormal",
+                                                                        "tas",
+                                                                        "tad",
+                                                                        "fc",
+                                                                        "temperaturaC",
+                                                                        "sensorio",
+                                                                        "perfusion",
+                                                                        "llenadoCapilar",
+                                                                        "hemoglobinaEstado",
+                                                                        "hemoglobinaGdl",
+                                                                        "colapsoCoagulopatia",
+                                                                        "versionReglas"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "sucedidoEn",
+                                                                "parametroVersionId",
+                                                                "contenidoVersionId",
+                                                                "corrigeEventoId",
+                                                                "motivoCorreccion",
+                                                                "clase",
+                                                                "medicion"
+                                                            ],
+                                                            "additionalProperties": false
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                },
+                                                                "sucedidoEn": {
+                                                                    "type": "string"
+                                                                },
+                                                                "parametroVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "contenidoVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "corrigeEventoId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "motivoCorreccion": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 250
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "clase": {
+                                                                    "type": "string",
+                                                                    "const": "HPP_ACTIVACION"
+                                                                },
+                                                                "activacion": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "equipoDefinido": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "lider": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "equipoDefinido",
+                                                                        "lider"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "sucedidoEn",
+                                                                "parametroVersionId",
+                                                                "contenidoVersionId",
+                                                                "corrigeEventoId",
+                                                                "motivoCorreccion",
+                                                                "clase",
+                                                                "activacion"
+                                                            ],
+                                                            "additionalProperties": false
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                },
+                                                                "sucedidoEn": {
+                                                                    "type": "string"
+                                                                },
+                                                                "parametroVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "contenidoVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "corrigeEventoId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "motivoCorreccion": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 250
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "clase": {
+                                                                    "type": "string",
+                                                                    "const": "CONTACTO"
+                                                                },
+                                                                "contacto": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "motivo": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "CONFIRMACION_HPP",
+                                                                                "ESTADIO"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "motivo"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "sucedidoEn",
+                                                                "parametroVersionId",
+                                                                "contenidoVersionId",
+                                                                "corrigeEventoId",
+                                                                "motivoCorreccion",
+                                                                "clase",
+                                                                "contacto"
+                                                            ],
+                                                            "additionalProperties": false
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                },
+                                                                "sucedidoEn": {
+                                                                    "type": "string"
+                                                                },
+                                                                "parametroVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "contenidoVersionId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "corrigeEventoId": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "motivoCorreccion": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string",
+                                                                            "minLength": 1,
+                                                                            "maxLength": 250
+                                                                        },
+                                                                        {
+                                                                            "type": "null"
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "clase": {
+                                                                    "type": "string",
+                                                                    "const": "ACTUACION"
+                                                                },
+                                                                "actuacion": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "dominio": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "HPP_AB_CDE",
+                                                                                "HPP_SEGUNDA_LINEA"
+                                                                            ]
+                                                                        },
+                                                                        "codigo": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "VIA_AEREA_PERMEABLE",
+                                                                                "OXIMETRIA_Y_VENTILACION",
+                                                                                "ACCESOS_VENOSOS",
+                                                                                "BOLO_DE_CRISTALOIDES",
+                                                                                "OXITOCINA",
+                                                                                "METILERGONOVINA",
+                                                                                "MISOPROSTOL",
+                                                                                "ACIDO_TRANEXAMICO",
+                                                                                "SOLICITUD_DE_PARACLINICOS",
+                                                                                "MASAJE_UTERINO",
+                                                                                "DIAGNOSTICO_4T",
+                                                                                "EVITAR_HIPOTERMIA",
+                                                                                "TANN",
+                                                                                "COMPRESION_EXTERNA_DE_LA_AORTA",
+                                                                                "BALON_HEMOSTATICO"
+                                                                            ]
+                                                                        },
+                                                                        "realizada": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "via": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "SUBLINGUAL",
+                                                                                        "INTRARRECTAL"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "dosisOrdinal": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "integer",
+                                                                                    "minimum": 1,
+                                                                                    "maximum": 200
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "causas": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "maxItems": 4,
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "string",
+                                                                                        "enum": [
+                                                                                            "TONO",
+                                                                                            "TRAUMA",
+                                                                                            "TEJIDO",
+                                                                                            "TROMBINA"
+                                                                                        ]
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    "type": "null"
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "dominio",
+                                                                        "codigo",
+                                                                        "realizada",
+                                                                        "via",
+                                                                        "dosisOrdinal",
+                                                                        "causas"
+                                                                    ],
+                                                                    "additionalProperties": false
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "sucedidoEn",
+                                                                "parametroVersionId",
+                                                                "contenidoVersionId",
+                                                                "corrigeEventoId",
+                                                                "motivoCorreccion",
+                                                                "clase",
+                                                                "actuacion"
+                                                            ],
+                                                            "additionalProperties": false
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "auditoria": {
+                                                "maxItems": 1000,
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string",
+                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                        },
+                                                        "eventoId": {
+                                                            "type": "string",
+                                                            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                                        },
+                                                        "campo": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "NACIMIENTO_FECHA",
+                                                                "PESO_KG",
+                                                                "LIDER"
+                                                            ]
+                                                        },
+                                                        "valorAnterior": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string",
+                                                                    "minLength": 1,
+                                                                    "maxLength": 40
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "valorNuevo": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string",
+                                                                    "minLength": 1,
+                                                                    "maxLength": 40
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "ocurridoEn": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "eventoId",
+                                                        "campo",
+                                                        "valorAnterior",
+                                                        "valorNuevo",
+                                                        "ocurridoEn"
+                                                    ],
+                                                    "additionalProperties": false
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "episodioId",
+                                            "visitaId",
+                                            "abiertoEn",
+                                            "cerradoEn",
+                                            "pasoActual",
+                                            "estados",
+                                            "eventos",
+                                            "auditoria"
+                                        ],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": [
+                                    "versionBase",
+                                    "atencion"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "examples": {
+                                "creacion": {
+                                    "summary": "Primer envio: crea la atencion con su evento de inicio.",
+                                    "value": {
+                                        "versionBase": null,
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": null,
+                                            "pasoActual": "P01",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": []
+                                        }
+                                    }
+                                },
+                                "medicion": {
+                                    "summary": "Agrega una medicion confirmada (evento HPP_MEDICION) y avanza a P05.",
+                                    "value": {
+                                        "versionBase": "AAAAAAAAAAE=",
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+                                            "pasoActual": "P05",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                },
+                                                {
+                                                    "id": "e0000001-0000-4000-8000-000000000001",
+                                                    "orden": 2,
+                                                    "estado": "CERRADA",
+                                                    "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "d0000003-0000-4000-8000-000000000003",
+                                                    "clase": "HPP_MEDICION",
+                                                    "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "medicion": {
+                                                        "sangradoMl": 600,
+                                                        "metodo": "BOLSA_GRADUADA",
+                                                        "tiempoSangrado": "MENOS_DE_2H",
+                                                        "tonoAnormal": false,
+                                                        "tas": 100,
+                                                        "tad": 60,
+                                                        "fc": 110,
+                                                        "temperaturaC": 36.5,
+                                                        "sensorio": "NORMAL",
+                                                        "perfusion": "NORMAL",
+                                                        "llenadoCapilar": "HASTA_3_SEG",
+                                                        "hemoglobinaEstado": "MENOR_DE_10",
+                                                        "hemoglobinaGdl": 9.5,
+                                                        "colapsoCoagulopatia": false,
+                                                        "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": []
+                                        }
+                                    }
+                                },
+                                "activacion": {
+                                    "summary": "Define al lider y marca \u00abHecho\u00bb (eventos HPP_ACTIVACION) en P07.",
+                                    "value": {
+                                        "versionBase": "AAAAAAAAAAI=",
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": null,
+                                            "pasoActual": "P07",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "d0000003-0000-4000-8000-000000000003",
+                                                    "clase": "HPP_MEDICION",
+                                                    "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "medicion": {
+                                                        "sangradoMl": 600,
+                                                        "metodo": "BOLSA_GRADUADA",
+                                                        "tiempoSangrado": "MENOS_DE_2H",
+                                                        "tonoAnormal": false,
+                                                        "tas": 100,
+                                                        "tad": 60,
+                                                        "fc": 110,
+                                                        "temperaturaC": 36.5,
+                                                        "sensorio": "NORMAL",
+                                                        "perfusion": "NORMAL",
+                                                        "llenadoCapilar": "HASTA_3_SEG",
+                                                        "hemoglobinaEstado": "MENOR_DE_10",
+                                                        "hemoglobinaGdl": 9.5,
+                                                        "colapsoCoagulopatia": false,
+                                                        "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                                                    }
+                                                },
+                                                {
+                                                    "id": "d0000004-0000-4000-8000-000000000004",
+                                                    "clase": "HPP_ACTIVACION",
+                                                    "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "activacion": {
+                                                        "equipoDefinido": false,
+                                                        "lider": "Dra. Perez (ginecologia)"
+                                                    }
+                                                },
+                                                {
+                                                    "id": "d0000005-0000-4000-8000-000000000005",
+                                                    "clase": "HPP_ACTIVACION",
+                                                    "sucedidoEn": "2026-12-03T15:56:30.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": "d0000004-0000-4000-8000-000000000004",
+                                                    "motivoCorreccion": "EQUIPO_DEFINIDO",
+                                                    "activacion": {
+                                                        "equipoDefinido": true,
+                                                        "lider": "Dra. Perez (ginecologia)"
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": [
+                                                {
+                                                    "id": "f0000001-0000-4000-8000-000000000001",
+                                                    "eventoId": "d0000004-0000-4000-8000-000000000004",
+                                                    "campo": "LIDER",
+                                                    "valorAnterior": null,
+                                                    "valorNuevo": "Dra. Perez (ginecologia)",
+                                                    "ocurridoEn": "2026-12-03T15:55:00.000-05:00"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "contacto": {
+                                    "summary": "Registra dos contactos con el Hospital Padrino (eventos CONTACTO) en P07.",
+                                    "value": {
+                                        "versionBase": "AAAAAAAAAAI=",
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": null,
+                                            "pasoActual": "P07",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "d0000003-0000-4000-8000-000000000003",
+                                                    "clase": "HPP_MEDICION",
+                                                    "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "medicion": {
+                                                        "sangradoMl": 600,
+                                                        "metodo": "BOLSA_GRADUADA",
+                                                        "tiempoSangrado": "MENOS_DE_2H",
+                                                        "tonoAnormal": false,
+                                                        "tas": 100,
+                                                        "tad": 60,
+                                                        "fc": 110,
+                                                        "temperaturaC": 36.5,
+                                                        "sensorio": "NORMAL",
+                                                        "perfusion": "NORMAL",
+                                                        "llenadoCapilar": "HASTA_3_SEG",
+                                                        "hemoglobinaEstado": "MENOR_DE_10",
+                                                        "hemoglobinaGdl": 9.5,
+                                                        "colapsoCoagulopatia": false,
+                                                        "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                                                    }
+                                                },
+                                                {
+                                                    "id": "80000001-0000-4000-8000-000000000001",
+                                                    "clase": "CONTACTO",
+                                                    "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "contacto": {
+                                                        "motivo": "CONFIRMACION_HPP"
+                                                    }
+                                                },
+                                                {
+                                                    "id": "80000002-0000-4000-8000-000000000002",
+                                                    "clase": "CONTACTO",
+                                                    "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "contacto": {
+                                                        "motivo": "ESTADIO"
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": []
+                                        }
+                                    }
+                                },
+                                "actuacion": {
+                                    "summary": "Registra pasos A-B-C y dosis, y anula un registro equivocado (eventos ACTUACION) en P08.",
+                                    "value": {
+                                        "versionBase": "AAAAAAAAAAE=",
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": null,
+                                            "pasoActual": "P08",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000001-0000-4000-8000-000000000001",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "VIA_AEREA_PERMEABLE",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000002-0000-4000-8000-000000000002",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "MISOPROSTOL",
+                                                        "realizada": true,
+                                                        "via": "SUBLINGUAL",
+                                                        "dosisOrdinal": 1,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000003-0000-4000-8000-000000000003",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": "50000002-0000-4000-8000-000000000002",
+                                                    "motivoCorreccion": "ERROR_DE_REGISTRO",
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "MISOPROSTOL",
+                                                        "realizada": false,
+                                                        "via": "SUBLINGUAL",
+                                                        "dosisOrdinal": 1,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000004-0000-4000-8000-000000000004",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "MISOPROSTOL",
+                                                        "realizada": true,
+                                                        "via": "INTRARRECTAL",
+                                                        "dosisOrdinal": 2,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000005-0000-4000-8000-000000000005",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "OXITOCINA",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": 1,
+                                                        "causas": null
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": []
+                                        }
+                                    }
+                                },
+                                "causasYSegundaLinea": {
+                                    "summary": "Registra las causas 4T, los pasos D y E y las medidas de segunda linea (eventos ACTUACION) en P09.",
+                                    "value": {
+                                        "versionBase": "AAAAAAAAAAE=",
+                                        "atencion": {
+                                            "episodioId": "a0000001-0000-4000-8000-000000000001",
+                                            "visitaId": "b0000001-0000-4000-8000-000000000001",
+                                            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+                                            "cerradoEn": null,
+                                            "pasoActual": "P09",
+                                            "estados": [
+                                                {
+                                                    "id": "c0000001-0000-4000-8000-000000000001",
+                                                    "orden": 1,
+                                                    "estado": "ABIERTA",
+                                                    "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "motivo": null,
+                                                    "continuaAtencion": null
+                                                }
+                                            ],
+                                            "eventos": [
+                                                {
+                                                    "id": "d0000001-0000-4000-8000-000000000001",
+                                                    "clase": "HPP_INICIO",
+                                                    "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "inicio": {
+                                                        "complejidad": "BAJA",
+                                                        "nacimientoFecha": null,
+                                                        "pesoKg": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000011-0000-4000-8000-000000000011",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "DIAGNOSTICO_4T",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": [
+                                                            "TROMBINA",
+                                                            "TONO"
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000012-0000-4000-8000-000000000012",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "DIAGNOSTICO_4T",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": [
+                                                            "TONO"
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000013-0000-4000-8000-000000000013",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "DIAGNOSTICO_4T",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000014-0000-4000-8000-000000000014",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_AB_CDE",
+                                                        "codigo": "EVITAR_HIPOTERMIA",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000015-0000-4000-8000-000000000015",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_SEGUNDA_LINEA",
+                                                        "codigo": "TANN",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000016-0000-4000-8000-000000000016",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:57:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_SEGUNDA_LINEA",
+                                                        "codigo": "COMPRESION_EXTERNA_DE_LA_AORTA",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                },
+                                                {
+                                                    "id": "50000017-0000-4000-8000-000000000017",
+                                                    "clase": "ACTUACION",
+                                                    "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                                                    "parametroVersionId": null,
+                                                    "contenidoVersionId": null,
+                                                    "corrigeEventoId": null,
+                                                    "motivoCorreccion": null,
+                                                    "actuacion": {
+                                                        "dominio": "HPP_SEGUNDA_LINEA",
+                                                        "codigo": "BALON_HEMOSTATICO",
+                                                        "realizada": true,
+                                                        "via": null,
+                                                        "dosisOrdinal": null,
+                                                        "causas": null
+                                                    }
+                                                }
+                                            ],
+                                            "auditoria": []
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "La atencion se actualizo, o se repitio un envio ya aplicado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaSincronizacion"
+                                },
+                                "example": {
+                                    "message": "Atencion sincronizada.",
+                                    "error": null,
+                                    "code": 0,
+                                    "data": {
+                                        "version": "AAAAAAAAAAI=",
+                                        "estado": "APLICADA"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "La atencion se creo.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaSincronizacion"
+                                },
+                                "example": {
+                                    "message": "Atencion creada.",
+                                    "error": null,
+                                    "code": 0,
+                                    "data": {
+                                        "version": "AAAAAAAAAAE=",
+                                        "estado": "APLICADA"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Cuerpo o cabeceras invalidos: VALIDACION_FALLIDA, HPP_IDENTIFICADOR_INCONSISTENTE, JSON_INVALIDO, CUERPO_ILEGIBLE o CUERPO_INCOMPLETO.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta o no es valida la API Key (API_KEY_REQUERIDA, API_KEY_INVALIDA, API_KEY_REVOCADA) o el token de acceso (TOKEN_REQUERIDO).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "La API Key no tiene el permiso hpp:sync (API_KEY_SIN_PERMISO) o la atencion pertenece a otro usuario (HPP_ATENCION_AJENA).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "La atencion cambio en el servidor (HPP_VERSION_CONFLICTO) o cambio mientras se guardaba (HPP_CONFLICTO_ESCRITURA). La app debe sincronizar de nuevo.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaConflictoSincronizacion"
+                                },
+                                "example": {
+                                    "message": "La atencion cambio en el servidor. Sincronice de nuevo.",
+                                    "error": {
+                                        "codigo": "HPP_VERSION_CONFLICTO",
+                                        "detalles": []
+                                    },
+                                    "code": 409,
+                                    "data": {
+                                        "versionServidor": "AAAAAAAAAAI=",
+                                        "resumen": {
+                                            "eventos": 1,
+                                            "estados": 2,
+                                            "cerrada": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "El cuerpo supera 1048576 bytes (CUERPO_DEMASIADO_GRANDE).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "El tipo de contenido no es application/json (TIPO_DE_CONTENIDO_INVALIDO).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "El envio contradice lo ya registrado: HPP_CLAVE_REUTILIZADA, HPP_EVENTO_MODIFICADO, HPP_ESTADO_MODIFICADO, HPP_AUDITORIA_MODIFICADA, HPP_ATENCION_INCONSISTENTE o HPP_REFERENCIA_INVALIDA.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                },
+                                "example": {
+                                    "message": "Un evento ya registrado no puede cambiar su contenido.",
+                                    "error": {
+                                        "codigo": "HPP_EVENTO_MODIFICADO",
+                                        "detalles": []
+                                    },
+                                    "code": 422,
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "La instalacion o el origen superaron su limite de envios (RATE_LIMIT_EXCEDIDO).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "El servicio esta ocupado (SERVIDOR_OCUPADO) o la base de datos no responde (BASE_NO_DISPONIBLE). Se debe esperar lo que indica Retry-After.",
+                        "headers": {
+                            "Retry-After": {
+                                "$ref": "#/components/headers/RetryAfter"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RespuestaError"
+                                },
+                                "example": {
+                                    "message": "El servicio no puede atender la solicitud en este momento.",
+                                    "error": {
+                                        "codigo": "BASE_NO_DISPONIBLE",
+                                        "detalles": []
+                                    },
+                                    "code": 503,
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
