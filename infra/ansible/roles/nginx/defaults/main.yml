@@ -1,0 +1,4 @@
+---
+hpp_nginx_conf_src: "{{ hpp_repo_root }}/nginx/nginx.conf"
+# Direccion de la instancia local detras del proxy (la instancia del mismo dominio de falla).
+hpp_upstream_server: 127.0.0.1:3000

@@ -1,0 +1,18 @@
+# Gestionado por Ansible. Configuracion principal minima: el registro de acceso lo escribe el
+# archivo conf.d/hpp.conf en JSON (sin cadena de consulta), por eso el de aqui queda apagado.
+user nginx;
+worker_processes auto;
+error_log /var/log/nginx/error.log warn;
+pid /run/nginx.pid;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    sendfile on;
+    include /etc/nginx/conf.d/*.conf;
+}

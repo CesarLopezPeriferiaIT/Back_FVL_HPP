@@ -1,0 +1,5 @@
+---
+hpp_deploy_user: hppdeploy
+# Llave publica del usuario de despliegue (la entrega el equipo de la Fundacion).
+hpp_deploy_authorized_key: ""
+hpp_ntp_package: chrony

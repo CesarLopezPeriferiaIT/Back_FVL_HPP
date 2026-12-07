@@ -1,0 +1,5 @@
+---
+hpp_fluent_bit_conf_src: "{{ hpp_repo_root }}/infra/observability/fluent-bit.conf"
+# Destino del servicio central de registros de la Fundacion (producto por confirmar).
+hpp_log_collector_host: REEMPLAZAR-colector-de-registros
+hpp_log_collector_port: 443

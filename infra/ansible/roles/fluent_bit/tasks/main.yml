@@ -1,0 +1,63 @@
+---
+# El paquete de Fluent Bit viene del repositorio que aprueba la Fundacion (no se agrega aqui un
+# repositorio externo por cuenta propia).
+- name: Instalar Fluent Bit
+  ansible.builtin.dnf:
+    name: fluent-bit
+    state: present
+
+- name: Configuracion de Fluent Bit
+  ansible.builtin.template:
+    src: "{{ hpp_fluent_bit_conf_src }}"
+    dest: /etc/fluent-bit/fluent-bit.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar fluent-bit
+
+- name: Analizadores de Fluent Bit
+  ansible.builtin.copy:
+    src: "{{ hpp_repo_root }}/infra/observability/hpp-parsers.conf"
+    dest: /etc/fluent-bit/hpp-parsers.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar fluent-bit
+
+- name: Carpeta del complemento de systemd
+  ansible.builtin.file:
+    path: /etc/systemd/system/fluent-bit.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Entorno secreto del colector (el archivo lo crea el gestor de secretos, no Ansible)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/fluent-bit.service.d/hpp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Gestionado por Ansible. HPP_LOG_TOKEN vive en /etc/hpp/fluent-bit.env (0600, root).
+      [Service]
+      EnvironmentFile=-/etc/hpp/fluent-bit.env
+  notify: Reiniciar fluent-bit
+
+- name: Activar Fluent Bit al arrancar
+  ansible.builtin.service:
+    name: fluent-bit
+    enabled: true
+    state: started
+
+- name: Diario persistente de systemd (respaldo local de 90 dias)
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/hpp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Gestionado por Ansible.
+      [Journal]
+      Storage=persistent
+      MaxRetentionSec=90day

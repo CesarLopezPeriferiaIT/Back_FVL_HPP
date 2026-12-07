@@ -1,0 +1,5 @@
+# Gestionado por Ansible (variable hpp_internal_cidrs). Origenes que pueden consultar las sondas
+# internas /health y /health/ready de la raiz del proxy.
+{% for cidr in hpp_internal_cidrs %}
+allow {{ cidr }};
+{% endfor %}

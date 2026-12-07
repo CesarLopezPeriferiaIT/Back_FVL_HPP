@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+*.asc
+_lineamientos.txt
+.DS_Store
+*.tsbuildinfo
+
+# Paquete del canario (se genera con infra/observability/canary/build-canary-zip.sh)
+infra/observability/canary/*.zip

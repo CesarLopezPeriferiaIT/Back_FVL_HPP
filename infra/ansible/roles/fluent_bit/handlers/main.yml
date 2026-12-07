@@ -1,0 +1,5 @@
+---
+- name: Reiniciar fluent-bit
+  ansible.builtin.service:
+    name: fluent-bit
+    state: restarted

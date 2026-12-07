@@ -1,0 +1,11 @@
+# Gestionado por Ansible. Respaldo del registro de transacciones cada hora.
+[Unit]
+Description=Respaldo del registro de transacciones de SQL Server (HPP)
+
+[Timer]
+OnCalendar=*-*-* *:00:00
+Persistent=true
+Unit=hpp-backup@log.service
+
+[Install]
+WantedBy=timers.target

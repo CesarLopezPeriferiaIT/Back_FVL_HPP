@@ -1,0 +1,4 @@
+---
+- name: Recargar systemd (respaldos)
+  ansible.builtin.systemd:
+    daemon_reload: true

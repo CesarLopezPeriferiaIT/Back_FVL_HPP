@@ -1,0 +1,5 @@
+---
+hpp_config_dir: /etc/hpp
+hpp_unit_src: "{{ hpp_repo_root }}/infra/systemd/hpp-api.service"
+# Imagen inicial. La reemplaza el agente de despliegue; debe ser por resumen.
+hpp_initial_image: REEMPLAZAR-registro/REEMPLAZAR-repositorio@sha256:REEMPLAZAR

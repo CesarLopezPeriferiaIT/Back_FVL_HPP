@@ -1,0 +1,11 @@
+# Gestionado por Ansible. Respaldo completo diario.
+[Unit]
+Description=Respaldo completo diario de SQL Server (HPP)
+
+[Timer]
+OnCalendar=*-*-* {{ hpp_backup_full_time }}:00
+Persistent=true
+Unit=hpp-backup@full.service
+
+[Install]
+WantedBy=timers.target

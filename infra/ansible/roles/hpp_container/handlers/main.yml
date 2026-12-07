@@ -1,0 +1,10 @@
+---
+- name: Recargar systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Reiniciar el servicio
+  ansible.builtin.systemd:
+    name: hpp-api
+    state: restarted
+  when: hpp_service_started | default(false)

@@ -1,0 +1,11 @@
+# Gestionado por Ansible. Comprueba que los respaldos estan al dia (fuente de AL-07 y AL-08).
+[Unit]
+Description=Comprobacion de respaldos de SQL Server (HPP)
+
+[Timer]
+OnCalendar=*:0/{{ hpp_backup_check_every_minutes }}
+Persistent=false
+Unit=hpp-backup@check.service
+
+[Install]
+WantedBy=timers.target

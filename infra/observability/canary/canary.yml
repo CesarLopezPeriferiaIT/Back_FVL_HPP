@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Canario externo de HPP: consulta /health/ready cada minuto desde CloudWatch Synthetics y alarma
+  (AL-06) tras 2 minutos seguidos de fallo. Solo viaja el estado del servicio. PLANTILLA: los
+  valores reales los entrega la Fundacion; nada de secretos ni direcciones reales en este archivo.
+
+Parameters:
+  Ambiente:
+    Type: String
+    Default: prd
+    AllowedValues: [prd]
+    Description: El canario externo vigila solo produccion (qas queda con la sonda interna).
+  HppHost:
+    Type: String
+    Description: Nombre del servicio que entrega la Fundacion (sin esquema ni ruta).
+  HppPath:
+    Type: String
+    Default: /backend/prd/v1/health/ready
+  CodeBucket:
+    Type: String
+    Description: Bucket con el zip del canario (lo crea build-canary-zip.sh).
+  CodeKey:
+    Type: String
+    Default: hpp-ready-canary.zip
+  ArtifactsBucket:
+    Type: String
+    Description: Bucket donde Synthetics guarda los resultados (sin datos de pacientes).
+  RuntimeVersion:
+    Type: String
+    Default: syn-nodejs-puppeteer-9.1
+    Description: >-
+      Version de ejecucion de Synthetics. Verifique en la consola de AWS cual es la vigente antes de
+      desplegar: las versiones antiguas se retiran.
+  AlarmTopicArn:
+    Type: String
+    Description: Tema SNS que avisa al correo y al canal de guardia (lo designan la Fundacion y Periferia IT).
+
+Resources:
+  CanaryRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: hpp-canary
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:PutObject, s3:GetBucketLocation]
+                Resource:
+                  - !Sub 'arn:aws:s3:::${ArtifactsBucket}'
+                  - !Sub 'arn:aws:s3:::${ArtifactsBucket}/*'
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: CloudWatchSynthetics
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/cwsyn-*'
+
+  Canary:
+    Type: AWS::Synthetics::Canary
+    Properties:
+      Name: !Sub 'hpp-ready-${Ambiente}'
+      ExecutionRoleArn: !GetAtt CanaryRole.Arn
+      ArtifactS3Location: !Sub 's3://${ArtifactsBucket}/hpp-ready-${Ambiente}'
+      RuntimeVersion: !Ref RuntimeVersion
+      Schedule:
+        Expression: rate(1 minute)
+        DurationInSeconds: 0
+      StartCanaryAfterCreation: true
+      SuccessRetentionPeriod: 7
+      FailureRetentionPeriod: 30
+      Code:
+        Handler: hpp-ready-canary.handler
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+      RunConfig:
+        TimeoutInSeconds: 30
+        EnvironmentVariables:
+          HPP_HOST: !Ref HppHost
+          HPP_PATH: !Ref HppPath
+
+  # AL-06: 2 minutos seguidos fallando. Un dato ausente cuenta como fallo (si el canario deja de
+  # correr, tambien es una alarma).
+  Al06:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'HPP-AL-06-${Ambiente}-servicio-no-visible-desde-fuera'
+      AlarmDescription: >-
+        AL-06 (severidad 1). El canario externo no obtuvo 200 de /health/ready durante 2 minutos
+        seguidos. Ver infra/observability/alarms.md y docs/runbooks/.
+      Namespace: CloudWatchSynthetics
+      MetricName: SuccessPercent
+      Dimensions:
+        - Name: CanaryName
+          Value: !Ref Canary
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 2
+      DatapointsToAlarm: 2
+      Threshold: 100
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlarmTopicArn]
+      OKActions: [!Ref AlarmTopicArn]

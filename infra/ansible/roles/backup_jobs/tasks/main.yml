@@ -1,0 +1,82 @@
+---
+# Trabajos de respaldo en los anfitriones de SQL Server: completo diario y registro cada hora, ambos
+# en la replica primaria (el script lo comprueba). Los valores (carpeta, usuario) vienen del
+# inventario; la contrasena del rol de respaldo no pasa por Ansible.
+- name: Carpeta de los scripts de respaldo
+  ansible.builtin.file:
+    path: "{{ hpp_backup_scripts_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Scripts de respaldo (SQL)
+  ansible.builtin.copy:
+    src: "{{ hpp_backup_sql_src }}"
+    dest: "{{ hpp_backup_scripts_dir }}/"
+    owner: root
+    group: root
+    mode: "0640"
+    directory_mode: "0750"
+
+- name: Script de retencion (ejecutable)
+  ansible.builtin.file:
+    path: "{{ hpp_backup_scripts_dir }}/retention.sh"
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Subcarpetas de respaldos (full, log, monthly)
+  ansible.builtin.file:
+    path: "{{ hpp_backup_folder }}/{{ item }}"
+    state: directory
+    owner: "{{ hpp_backup_owner }}"
+    group: "{{ hpp_backup_owner }}"
+    mode: "0750"
+  loop: [full, log, monthly]
+  when: hpp_backup_folder is not match('^REEMPLAZAR')
+
+- name: Carpeta del complemento del respaldo completo
+  ansible.builtin.file:
+    path: /etc/systemd/system/hpp-backup@full.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Retencion despues de cada respaldo completo (35 dias y 12 mensuales)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/hpp-backup@full.service.d/retention.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Gestionado por Ansible.
+      [Service]
+      ExecStartPost={{ hpp_backup_scripts_dir }}/retention.sh {{ hpp_backup_folder }}
+  notify: Recargar systemd (respaldos)
+
+- name: Unidad y temporizadores
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "/etc/systemd/system/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { src: hpp-backup@.service.j2, dest: "hpp-backup@.service" }
+    - { src: hpp-backup-full.timer.j2, dest: hpp-backup-full.timer }
+    - { src: hpp-backup-log.timer.j2, dest: hpp-backup-log.timer }
+    - { src: hpp-backup-check.timer.j2, dest: hpp-backup-check.timer }
+  notify: Recargar systemd (respaldos)
+
+- name: Activar los temporizadores
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop:
+    - hpp-backup-full.timer
+    - hpp-backup-log.timer
+    - hpp-backup-check.timer

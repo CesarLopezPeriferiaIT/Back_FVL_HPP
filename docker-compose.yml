@@ -1,0 +1,45 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: dev
+      PORT: "3000"
+      LOG_LEVEL: info
+      TRUSTED_PROXY_CIDRS: "127.0.0.1/32,::1/128"
+      # Los secretos no tienen valor por defecto: compose los toma del archivo .env de la raiz del
+      # proyecto y falla de forma explicita si no estan definidos. El .env nunca se versiona.
+      # La conexion a la base de datos sale tambien del .env: servidor, puerto, base de datos,
+      # usuario, contrasena, cifrado y confianza en el certificado. La base es la misma de
+      # Back_FVL_Login: para una base local, levantela con el compose de ese repositorio.
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?defina JWT_ACCESS_SECRET en el archivo .env}
+      DB_USER: ${DB_USER:?defina DB_USER en el archivo .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD en el archivo .env}
+    ports:
+      # 3001 en el anfitrion para no chocar con Back_FVL_Login (3000) cuando corren los dos a la vez.
+      - "3001:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["tls"]
+    depends_on:
+      - api
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/hpp-internal-cidrs.conf:/etc/nginx/hpp-internal-cidrs.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    ports:
+      - "443:443"
+      - "80:80"
+    # Las cabeceras de seguridad las emite la aplicacion mediante helmet.

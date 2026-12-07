@@ -1,0 +1,73 @@
+---
+- name: Instalar nginx
+  ansible.builtin.dnf:
+    name: nginx
+    state: present
+
+- name: Configuracion principal (access_log apagado)
+  ansible.builtin.template:
+    src: nginx-main.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/nginx -t -c %s
+  notify: Recargar nginx
+
+- name: Quitar el servidor por defecto del paquete
+  ansible.builtin.file:
+    path: /etc/nginx/conf.d/default.conf
+    state: absent
+  notify: Recargar nginx
+
+- name: Carpeta de certificados
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /etc/nginx/certs
+
+- name: Certificado y llave entregados por la Fundacion
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/etc/nginx/certs/{{ item.dest }}"
+    owner: root
+    group: nginx
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: "{{ hpp_tls_certificate_src }}", dest: server.crt, mode: "0644" }
+    - { src: "{{ hpp_tls_key_src }}", dest: server.key, mode: "0640" }
+  when: hpp_tls_certificate_src is not match('^REEMPLAZAR')
+  notify: Recargar nginx
+
+- name: Origenes de las sondas internas
+  ansible.builtin.template:
+    src: hpp-internal-cidrs.conf.j2
+    dest: /etc/nginx/hpp-internal-cidrs.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recargar nginx
+
+- name: Configuracion del servicio (la misma de nginx/nginx.conf, con la instancia local como destino)
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', hpp_nginx_conf_src) | regex_replace('server api:3000;', 'server ' ~ hpp_upstream_server ~ ';') }}"
+    dest: /etc/nginx/conf.d/hpp.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recargar nginx
+
+- name: Validar la configuracion completa de nginx antes de recargar
+  ansible.builtin.command: /usr/sbin/nginx -t
+  changed_when: false
+  # Si falla, el juego se detiene aqui y el manejador de recarga no corre: nginx sigue con la
+  # configuracion anterior.
+
+- name: Activar nginx al arrancar
+  ansible.builtin.service:
+    name: nginx
+    enabled: true

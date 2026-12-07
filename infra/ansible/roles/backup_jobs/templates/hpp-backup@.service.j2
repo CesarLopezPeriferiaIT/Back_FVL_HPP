@@ -1,0 +1,12 @@
+# Gestionado por Ansible. Trabajo de SQL Server (HPP): %i es «full», «log» o «check» y ejecuta el
+# archivo backup-%i.sql. La contrasena del rol de respaldo se lee de un archivo 0600 que crea el
+# gestor de secretos; no aparece en la linea de comandos ni en el registro. En systemd, `$$` es un
+# signo de pesos literal.
+[Unit]
+Description=Trabajo %i de SQL Server (HPP)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'SQLCMDPASSWORD="$$(cat {{ hpp_backup_password_file }})" /opt/mssql-tools18/bin/sqlcmd -S {{ hpp_backup_sql_server }} -d master -U {{ hpp_backup_sql_user }} -N -b -v Database={{ hpp_backup_database }} -v Folder={{ hpp_backup_folder }} -i {{ hpp_backup_scripts_dir }}/backup-%i.sql'

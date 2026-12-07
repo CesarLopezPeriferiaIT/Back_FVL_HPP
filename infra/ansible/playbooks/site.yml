@@ -1,0 +1,24 @@
+---
+# Un anfitrion de aplicacion = base + contenedor + proxy + registros. Un anfitrion de SQL Server =
+# base + trabajos de respaldo. El mismo codigo crea qas y prd (cambia solo el inventario).
+#
+# Requiere las colecciones ansible.posix y community.general:
+#   ansible-galaxy collection install ansible.posix community.general
+#
+# Uso (por ambiente, con una copia privada del inventario con los valores reales):
+#   ansible-playbook -i inventories/qas/hosts.yml playbooks/site.yml --check --diff
+- name: Anfitriones de aplicacion
+  hosts: hpp_domain_a:hpp_domain_b
+  become: true
+  roles:
+    - base_host
+    - hpp_container
+    - nginx
+    - fluent_bit
+
+- name: Anfitriones de SQL Server
+  hosts: hpp_db
+  become: true
+  roles:
+    - base_host
+    - backup_jobs

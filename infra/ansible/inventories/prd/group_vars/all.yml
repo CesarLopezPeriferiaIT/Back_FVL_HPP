@@ -1,0 +1,30 @@
+---
+# Variables de prd. Valores no secretos; los reales los entrega la Fundacion.
+hpp_environment: prd
+hpp_repo_root: "{{ playbook_dir }}/../../.."
+
+# Origenes que pueden consultar las sondas internas del proxy (WAF, sonda interna, administracion).
+hpp_internal_cidrs:
+  - 127.0.0.1
+  - "::1"
+  # - REEMPLAZAR: direcciones del WAF y de la red de administracion
+
+# TRUSTED_PROXY_CIDRS del servicio: los proxies delante de la instancia (WAF y nginx), para que el
+# limite por origen vea la IP real del cliente.
+hpp_trusted_proxy_cidrs:
+  - 127.0.0.1/32
+  # - REEMPLAZAR: direcciones del WAF
+
+hpp_db_server: REEMPLAZAR-alias-de-escucha-del-grupo
+hpp_db_port: 1433
+hpp_db_database: BD_CONTROL_PRENATAL
+hpp_cors_allowed_origins: []
+hpp_log_level: info
+
+hpp_server_name: REEMPLAZAR-nombre-del-servicio
+hpp_tls_certificate_src: REEMPLAZAR-ruta-local-del-certificado-entregado-por-la-Fundacion
+hpp_tls_key_src: REEMPLAZAR-ruta-local-de-la-llave
+hpp_db_ca_src: REEMPLAZAR-ruta-local-de-la-autoridad-de-la-base
+
+hpp_backup_database: BD_CONTROL_PRENATAL
+hpp_backup_folder: REEMPLAZAR-ruta-del-repositorio-de-respaldos

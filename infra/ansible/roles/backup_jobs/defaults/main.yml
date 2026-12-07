@@ -1,0 +1,15 @@
+---
+hpp_backup_scripts_dir: /opt/hpp/infra/backup
+hpp_backup_sql_src: "{{ hpp_repo_root }}/infra/backup/"
+hpp_backup_full_time: "01:30"   # fuera de la hora pico; el trabajo comprueba que corre en la primaria
+hpp_backup_log_every_minutes: 60
+hpp_backup_sql_user: REEMPLAZAR-rol-de-respaldo
+# Archivo (modo 0600, fuera del repositorio) con la contrasena del rol de respaldo, lo crea el gestor
+# de secretos. Ansible no la recibe.
+hpp_backup_password_file: /etc/hpp/backup-db-password
+# Cuenta del sistema operativo con la que corre SQL Server (escribe en la carpeta de respaldos).
+hpp_backup_owner: mssql
+hpp_backup_check_every_minutes: 15
+# Nombre con el que se conecta el trabajo al SQL Server local: debe coincidir con el certificado del
+# servidor (el trabajo valida el certificado; no usa "confiar en el certificado").
+hpp_backup_sql_server: "{{ inventory_hostname }}"

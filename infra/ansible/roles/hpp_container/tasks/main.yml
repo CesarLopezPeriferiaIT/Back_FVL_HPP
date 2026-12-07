@@ -1,0 +1,69 @@
+---
+- name: Instalar el tiempo de ejecucion de contenedores
+  ansible.builtin.dnf:
+    name:
+      - podman
+      - curl
+    state: present
+
+- name: Crear la carpeta de configuracion
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ hpp_config_dir }}"
+    - "{{ hpp_config_dir }}/certs"
+
+- name: Dejar el archivo de configuracion no secreta
+  ansible.builtin.template:
+    src: hpp-api.env.j2
+    dest: "{{ hpp_config_dir }}/hpp-api.env"
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Reiniciar el servicio
+
+- name: Dejar la autoridad certificadora de la base (solo lectura)
+  ansible.builtin.copy:
+    src: "{{ hpp_db_ca_src }}"
+    dest: "{{ hpp_config_dir }}/certs/db-ca.pem"
+    owner: root
+    group: root
+    mode: "0644"
+  when: hpp_db_ca_src is not match('^REEMPLAZAR')
+  notify: Reiniciar el servicio
+
+- name: Imagen inicial (solo si todavia no hay una; despues la cambia el agente de despliegue)
+  ansible.builtin.copy:
+    dest: "{{ hpp_config_dir }}/hpp-image.env"
+    content: "HPP_IMAGE={{ hpp_initial_image }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+    force: false
+
+- name: Instalar el ayudante que cambia la imagen en uso
+  ansible.builtin.copy:
+    src: "{{ hpp_repo_root }}/infra/deploy/hpp-set-image.sh"
+    dest: /usr/local/sbin/hpp-set-image
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Instalar la unidad systemd
+  ansible.builtin.copy:
+    src: "{{ hpp_unit_src }}"
+    dest: /etc/systemd/system/hpp-api.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Recargar systemd
+
+- name: Activar el servicio al arrancar sin iniciarlo (falta la imagen y los secretos)
+  ansible.builtin.systemd:
+    name: hpp-api
+    enabled: true
+    daemon_reload: true

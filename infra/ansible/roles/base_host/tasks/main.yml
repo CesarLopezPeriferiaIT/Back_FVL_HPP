@@ -1,0 +1,53 @@
+---
+# Base del anfitrion: reloj sincronizado (las marcas de tiempo del registro lo requieren),
+# usuario de despliegue con permisos acotados y limites del sistema.
+- name: Instalar el cliente de tiempo
+  ansible.builtin.dnf:
+    name: "{{ hpp_ntp_package }}"
+    state: present
+
+- name: Activar la sincronizacion de reloj
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
+
+- name: Crear el usuario de despliegue
+  ansible.builtin.user:
+    name: "{{ hpp_deploy_user }}"
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+
+- name: Autorizar la llave del agente de despliegue
+  ansible.posix.authorized_key:
+    user: "{{ hpp_deploy_user }}"
+    key: "{{ hpp_deploy_authorized_key }}"
+    state: present
+  when: hpp_deploy_authorized_key | length > 0
+
+- name: Permisos acotados del usuario de despliegue
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/hpp-deploy
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+    content: |
+      # Gestionado por Ansible: solo lo que necesita el agente de despliegue. Nada de shells ni de
+      # podman con argumentos libres: la imagen la cambia el ayudante hpp-set-image, que solo acepta
+      # una referencia por resumen.
+      Cmnd_Alias HPP_DEPLOY = /usr/local/sbin/hpp-set-image *, \
+        /usr/bin/systemctl restart hpp-api, /usr/bin/systemctl is-active hpp-api
+      {{ hpp_deploy_user }} ALL=(root) NOPASSWD: HPP_DEPLOY
+
+- name: Limite de archivos abiertos del servicio
+  ansible.builtin.copy:
+    dest: /etc/security/limits.d/hpp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Gestionado por Ansible.
+      *  soft  nofile  65536
+      *  hard  nofile  65536

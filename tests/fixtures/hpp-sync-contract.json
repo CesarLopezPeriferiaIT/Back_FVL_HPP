@@ -1,0 +1,4476 @@
+{
+  "version": 7,
+  "descripcion": "Contrato (version 7: fecha de nacimiento, peso, auditoria de datos criticos, mediciones clinicas, activacion del equipo con su lider, contactos con el Hospital Padrino y pasos A-B-C con sus medicamentos, causas del diagnostico 4T, evitar la hipotermia y medidas de segunda linea) del PUT de sincronizacion de la atencion HPP. Compartido por el backend y la app movil: cada caso trae el envio y la respuesta esperada; `canonicos` trae el JSON canonico y su huella SHA-256 para que ambas partes serialicen igual. En una respuesta esperada, \"<cualquiera>\" acepta cualquier valor (el detalle de la validacion y el Retry-After cambian entre ejecuciones o versiones de la libreria).",
+  "ruta": "PUT /backend/{ambiente}/v1/hpp/atenciones/{atencionId}",
+  "casos": [
+    {
+      "id": "crear_201",
+      "descripcion": "Primer envio de una atencion nueva: se crea y se devuelve su version.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "cuerpo": {
+          "message": "Atencion creada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAE=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "repetir_200",
+      "descripcion": "El mismo envio (misma clave y mismo contenido) se responde igual, sin escribir de nuevo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAE=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "actualizar_200",
+      "descripcion": "Actualiza una atencion existente partiendo de su version actual.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000002-0000-4000-8000-000000000002"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "datos_basicos_200",
+      "descripcion": "Registra la fecha de nacimiento y el peso con un evento de correccion y su auditoria (cambio de vacio a un valor).",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000010-0000-4000-8000-000000000010"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P03",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000002-0000-4000-8000-000000000002",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:43:30.456-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "d0000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "DATOS_INICIALES",
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": "1994-03-07",
+                  "pesoKg": 65.5
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "a1000001-0000-4000-8000-000000000001",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "NACIMIENTO_FECHA",
+                "valorAnterior": null,
+                "valorNuevo": "1994-03-07",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              },
+              {
+                "id": "a1000002-0000-4000-8000-000000000002",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "PESO_KG",
+                "valorAnterior": null,
+                "valorNuevo": "65.5",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "medicion_200",
+      "descripcion": "Agrega una medicion confirmada (evento HPP_MEDICION) a una atencion existente: la atencion pasa a P05 y el servidor guarda lo digitado y la version de reglas.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000021-0000-4000-8000-000000000021"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000003-0000-4000-8000-000000000003",
+                "clase": "HPP_MEDICION",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "medicion": {
+                  "sangradoMl": 600,
+                  "metodo": "BOLSA_GRADUADA",
+                  "tiempoSangrado": "MENOS_DE_2H",
+                  "tonoAnormal": false,
+                  "tas": 100,
+                  "tad": 60,
+                  "fc": 110,
+                  "temperaturaC": 36.5,
+                  "sensorio": "NORMAL",
+                  "perfusion": "NORMAL",
+                  "llenadoCapilar": "HASTA_3_SEG",
+                  "hemoglobinaEstado": "MENOR_DE_10",
+                  "hemoglobinaGdl": 9.5,
+                  "colapsoCoagulopatia": false,
+                  "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "medicion_minima_200",
+      "descripcion": "Medicion solo con los datos obligatorios: los opcionales viajan como null y la huella los incluye.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000022-0000-4000-8000-000000000022"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000004-0000-4000-8000-000000000004",
+                "clase": "HPP_MEDICION",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "medicion": {
+                  "sangradoMl": 0,
+                  "metodo": null,
+                  "tiempoSangrado": "DOS_HORAS_O_MAS",
+                  "tonoAnormal": null,
+                  "tas": 90,
+                  "tad": 50,
+                  "fc": 80,
+                  "temperaturaC": null,
+                  "sensorio": null,
+                  "perfusion": null,
+                  "llenadoCapilar": null,
+                  "hemoglobinaEstado": null,
+                  "hemoglobinaGdl": null,
+                  "colapsoCoagulopatia": null,
+                  "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "medicion_invalida_400",
+      "descripcion": "La presion diastolica no es menor que la sistolica: el servidor lo rechaza igual que la base (TAS > TAD).",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000023-0000-4000-8000-000000000023"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000003-0000-4000-8000-000000000003",
+                "clase": "HPP_MEDICION",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "medicion": {
+                  "sangradoMl": 600,
+                  "metodo": "BOLSA_GRADUADA",
+                  "tiempoSangrado": "MENOS_DE_2H",
+                  "tonoAnormal": false,
+                  "tas": 100,
+                  "tad": 100,
+                  "fc": 110,
+                  "temperaturaC": 36.5,
+                  "sensorio": "NORMAL",
+                  "perfusion": "NORMAL",
+                  "llenadoCapilar": "HASTA_3_SEG",
+                  "hemoglobinaEstado": "MENOR_DE_10",
+                  "hemoglobinaGdl": 9.5,
+                  "colapsoCoagulopatia": false,
+                  "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "medicion_techo_400",
+      "descripcion": "La presion sistolica supera el techo absoluto de 300 mmHg: el valor no se guarda.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000024-0000-4000-8000-000000000024"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000003-0000-4000-8000-000000000003",
+                "clase": "HPP_MEDICION",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "medicion": {
+                  "sangradoMl": 600,
+                  "metodo": "BOLSA_GRADUADA",
+                  "tiempoSangrado": "MENOS_DE_2H",
+                  "tonoAnormal": false,
+                  "tas": 301,
+                  "tad": 60,
+                  "fc": 110,
+                  "temperaturaC": 36.5,
+                  "sensorio": "NORMAL",
+                  "perfusion": "NORMAL",
+                  "llenadoCapilar": "HASTA_3_SEG",
+                  "hemoglobinaEstado": "MENOR_DE_10",
+                  "hemoglobinaGdl": 9.5,
+                  "colapsoCoagulopatia": false,
+                  "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "medicion_modificada_422",
+      "descripcion": "Una medicion ya registrada llega con otro contenido: las mediciones no se editan.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000021-0000-4000-8000-000000000021"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+              "pasoActual": "P05",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                },
+                {
+                  "id": "e0000001-0000-4000-8000-000000000001",
+                  "orden": 2,
+                  "estado": "CERRADA",
+                  "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                },
+                {
+                  "id": "d0000003-0000-4000-8000-000000000003",
+                  "clase": "HPP_MEDICION",
+                  "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "medicion": {
+                    "sangradoMl": 600,
+                    "metodo": "BOLSA_GRADUADA",
+                    "tiempoSangrado": "MENOS_DE_2H",
+                    "tonoAnormal": false,
+                    "tas": 100,
+                    "tad": 60,
+                    "fc": 110,
+                    "temperaturaC": 36.5,
+                    "sensorio": "NORMAL",
+                    "perfusion": "NORMAL",
+                    "llenadoCapilar": "HASTA_3_SEG",
+                    "hemoglobinaEstado": "MENOR_DE_10",
+                    "hemoglobinaGdl": 9.5,
+                    "colapsoCoagulopatia": false,
+                    "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000025-0000-4000-8000-000000000025"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAI=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000003-0000-4000-8000-000000000003",
+                "clase": "HPP_MEDICION",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "medicion": {
+                  "sangradoMl": 700,
+                  "metodo": "BOLSA_GRADUADA",
+                  "tiempoSangrado": "MENOS_DE_2H",
+                  "tonoAnormal": false,
+                  "tas": 100,
+                  "tad": 60,
+                  "fc": 110,
+                  "temperaturaC": 36.5,
+                  "sensorio": "NORMAL",
+                  "perfusion": "NORMAL",
+                  "llenadoCapilar": "HASTA_3_SEG",
+                  "hemoglobinaEstado": "MENOR_DE_10",
+                  "hemoglobinaGdl": 9.5,
+                  "colapsoCoagulopatia": false,
+                  "versionReglas": "HPP-PARAM-2026-12-03-borrador"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un evento ya registrado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_EVENTO_MODIFICADO",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "activacion_200",
+      "descripcion": "Define al lider y marca «Hecho» (dos eventos HPP_ACTIVACION; el segundo corrige al primero) con la auditoria del lider: la atencion pasa a P07 y el servidor guarda el evento, el lider y su registro.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000027-0000-4000-8000-000000000027"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "70000001-0000-4000-8000-000000000001",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "activacion": {
+                  "equipoDefinido": false,
+                  "lider": "Dra. Perez (ginecologia)"
+                }
+              },
+              {
+                "id": "70000002-0000-4000-8000-000000000002",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:56:30.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "70000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "EQUIPO_DEFINIDO",
+                "activacion": {
+                  "equipoDefinido": true,
+                  "lider": "Dra. Perez (ginecologia)"
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "90000001-0000-4000-8000-000000000001",
+                "eventoId": "70000001-0000-4000-8000-000000000001",
+                "campo": "LIDER",
+                "valorAnterior": null,
+                "valorNuevo": "Dra. Perez (ginecologia)",
+                "ocurridoEn": "2026-12-03T15:55:00.000-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "activacion_invalida_400",
+      "descripcion": "El texto del lider trae signos de marcado: el contrato v4 solo admite letras, digitos, espacios y . , ' ( ) / - en una linea de hasta 40 caracteres.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000028-0000-4000-8000-000000000028"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "70000001-0000-4000-8000-000000000001",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "activacion": {
+                  "equipoDefinido": false,
+                  "lider": "<b>Perez</b>"
+                }
+              },
+              {
+                "id": "70000002-0000-4000-8000-000000000002",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:56:30.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "70000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "EQUIPO_DEFINIDO",
+                "activacion": {
+                  "equipoDefinido": true,
+                  "lider": "<b>Perez</b>"
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "90000001-0000-4000-8000-000000000001",
+                "eventoId": "70000001-0000-4000-8000-000000000001",
+                "campo": "LIDER",
+                "valorAnterior": null,
+                "valorNuevo": "<b>Perez</b>",
+                "ocurridoEn": "2026-12-03T15:55:00.000-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "activacion_modificada_422",
+      "descripcion": "Un evento de activacion ya guardado llega con otro texto del lider: los eventos no se editan, un cambio es un evento nuevo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000027-0000-4000-8000-000000000027"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P07",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                },
+                {
+                  "id": "70000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_ACTIVACION",
+                  "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "activacion": {
+                    "equipoDefinido": false,
+                    "lider": "Dra. Perez (ginecologia)"
+                  }
+                },
+                {
+                  "id": "70000002-0000-4000-8000-000000000002",
+                  "clase": "HPP_ACTIVACION",
+                  "sucedidoEn": "2026-12-03T15:56:30.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": "70000001-0000-4000-8000-000000000001",
+                  "motivoCorreccion": "EQUIPO_DEFINIDO",
+                  "activacion": {
+                    "equipoDefinido": true,
+                    "lider": "Dra. Perez (ginecologia)"
+                  }
+                }
+              ],
+              "auditoria": [
+                {
+                  "id": "90000001-0000-4000-8000-000000000001",
+                  "eventoId": "70000001-0000-4000-8000-000000000001",
+                  "campo": "LIDER",
+                  "valorAnterior": null,
+                  "valorNuevo": "Dra. Perez (ginecologia)",
+                  "ocurridoEn": "2026-12-03T15:55:00.000-05:00"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000029-0000-4000-8000-000000000029"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAI=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "70000001-0000-4000-8000-000000000001",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "activacion": {
+                  "equipoDefinido": false,
+                  "lider": "Dr. Gomez"
+                }
+              },
+              {
+                "id": "70000002-0000-4000-8000-000000000002",
+                "clase": "HPP_ACTIVACION",
+                "sucedidoEn": "2026-12-03T15:56:30.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "70000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "EQUIPO_DEFINIDO",
+                "activacion": {
+                  "equipoDefinido": true,
+                  "lider": "Dr. Gomez"
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "90000001-0000-4000-8000-000000000001",
+                "eventoId": "70000001-0000-4000-8000-000000000001",
+                "campo": "LIDER",
+                "valorAnterior": null,
+                "valorNuevo": "Dr. Gomez",
+                "ocurridoEn": "2026-12-03T15:55:00.000-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un evento ya registrado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_EVENTO_MODIFICADO",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "contacto_200",
+      "descripcion": "Registra dos contactos con el Hospital Padrino (el aviso de la confirmacion en P-05 y el del estadio en P-07): dos eventos CONTACTO sin version ni correccion; la atencion queda en P07 y el servidor guarda cada evento con su motivo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000030-0000-4000-8000-000000000030"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "80000001-0000-4000-8000-000000000001",
+                "clase": "CONTACTO",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "contacto": {
+                  "motivo": "CONFIRMACION_HPP"
+                }
+              },
+              {
+                "id": "80000002-0000-4000-8000-000000000002",
+                "clase": "CONTACTO",
+                "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "contacto": {
+                  "motivo": "ESTADIO"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "contacto_invalido_400",
+      "descripcion": "El motivo del contacto no es uno de los del contrato v5 (CONFIRMACION_HPP o ESTADIO).",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000031-0000-4000-8000-000000000031"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "80000001-0000-4000-8000-000000000001",
+                "clase": "CONTACTO",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "contacto": {
+                  "motivo": "OTRO_MOTIVO"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "contacto_modificado_422",
+      "descripcion": "Un contacto ya guardado llega con otro motivo: los eventos no se editan, un contacto nuevo es un evento nuevo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000030-0000-4000-8000-000000000030"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P07",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                },
+                {
+                  "id": "80000001-0000-4000-8000-000000000001",
+                  "clase": "CONTACTO",
+                  "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "contacto": {
+                    "motivo": "CONFIRMACION_HPP"
+                  }
+                },
+                {
+                  "id": "80000002-0000-4000-8000-000000000002",
+                  "clase": "CONTACTO",
+                  "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "contacto": {
+                    "motivo": "ESTADIO"
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000032-0000-4000-8000-000000000032"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAI=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P07",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "80000001-0000-4000-8000-000000000001",
+                "clase": "CONTACTO",
+                "sucedidoEn": "2026-12-03T15:50:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "contacto": {
+                  "motivo": "ESTADIO"
+                }
+              },
+              {
+                "id": "80000002-0000-4000-8000-000000000002",
+                "clase": "CONTACTO",
+                "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "contacto": {
+                  "motivo": "ESTADIO"
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un evento ya registrado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_EVENTO_MODIFICADO",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "actuacion_200",
+      "descripcion": "Registra los pasos A-B-C y las dosis de P-08: la via aerea, una dosis de misoprostol sublingual registrada por error y anulada (otro evento ACTUACION con realizada falso que la senala y el motivo ERROR_DE_REGISTRO), la dosis intrarrectal siguiente (numero 2) y la primera de oxitocina; la atencion queda en P08 y el servidor guarda cada evento con su codigo, via y numero.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000033-0000-4000-8000-000000000033"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P08",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000001-0000-4000-8000-000000000001",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "VIA_AEREA_PERMEABLE",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000002-0000-4000-8000-000000000002",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": true,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000003-0000-4000-8000-000000000003",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "50000002-0000-4000-8000-000000000002",
+                "motivoCorreccion": "ERROR_DE_REGISTRO",
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": false,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000004-0000-4000-8000-000000000004",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": true,
+                  "via": "INTRARRECTAL",
+                  "dosisOrdinal": 2,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000005-0000-4000-8000-000000000005",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "OXITOCINA",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "actuacion_invalida_400",
+      "descripcion": "El codigo de la actuacion no es uno del catalogo HPP_AB_CDE del contrato v6.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000034-0000-4000-8000-000000000034"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P08",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000001-0000-4000-8000-000000000001",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "OTRO_CODIGO",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "actuacion_anulacion_invalida_400",
+      "descripcion": "Una anulacion senala un registro que no esta en el envio: la anulacion siempre apunta a un registro de la misma atencion con el mismo codigo, via y numero.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000035-0000-4000-8000-000000000035"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P08",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000003-0000-4000-8000-000000000003",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "50000002-0000-4000-8000-000000000002",
+                "motivoCorreccion": "ERROR_DE_REGISTRO",
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": false,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "actuacion_modificada_422",
+      "descripcion": "Una actuacion ya guardada llega con otra via: los eventos no se editan, un cambio es un evento nuevo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000033-0000-4000-8000-000000000033"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P08",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                },
+                {
+                  "id": "50000001-0000-4000-8000-000000000001",
+                  "clase": "ACTUACION",
+                  "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "actuacion": {
+                    "dominio": "HPP_AB_CDE",
+                    "codigo": "VIA_AEREA_PERMEABLE",
+                    "realizada": true,
+                    "via": null,
+                    "dosisOrdinal": null,
+                    "causas": null
+                  }
+                },
+                {
+                  "id": "50000002-0000-4000-8000-000000000002",
+                  "clase": "ACTUACION",
+                  "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "actuacion": {
+                    "dominio": "HPP_AB_CDE",
+                    "codigo": "MISOPROSTOL",
+                    "realizada": true,
+                    "via": "SUBLINGUAL",
+                    "dosisOrdinal": 1,
+                    "causas": null
+                  }
+                },
+                {
+                  "id": "50000003-0000-4000-8000-000000000003",
+                  "clase": "ACTUACION",
+                  "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": "50000002-0000-4000-8000-000000000002",
+                  "motivoCorreccion": "ERROR_DE_REGISTRO",
+                  "actuacion": {
+                    "dominio": "HPP_AB_CDE",
+                    "codigo": "MISOPROSTOL",
+                    "realizada": false,
+                    "via": "SUBLINGUAL",
+                    "dosisOrdinal": 1,
+                    "causas": null
+                  }
+                },
+                {
+                  "id": "50000004-0000-4000-8000-000000000004",
+                  "clase": "ACTUACION",
+                  "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "actuacion": {
+                    "dominio": "HPP_AB_CDE",
+                    "codigo": "MISOPROSTOL",
+                    "realizada": true,
+                    "via": "INTRARRECTAL",
+                    "dosisOrdinal": 2,
+                    "causas": null
+                  }
+                },
+                {
+                  "id": "50000005-0000-4000-8000-000000000005",
+                  "clase": "ACTUACION",
+                  "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "actuacion": {
+                    "dominio": "HPP_AB_CDE",
+                    "codigo": "OXITOCINA",
+                    "realizada": true,
+                    "via": null,
+                    "dosisOrdinal": 1,
+                    "causas": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000036-0000-4000-8000-000000000036"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAI=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P08",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000001-0000-4000-8000-000000000001",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "VIA_AEREA_PERMEABLE",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000002-0000-4000-8000-000000000002",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": true,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000003-0000-4000-8000-000000000003",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "50000002-0000-4000-8000-000000000002",
+                "motivoCorreccion": "ERROR_DE_REGISTRO",
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": false,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000004-0000-4000-8000-000000000004",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "MISOPROSTOL",
+                  "realizada": true,
+                  "via": "SUBLINGUAL",
+                  "dosisOrdinal": 2,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000005-0000-4000-8000-000000000005",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "OXITOCINA",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": 1,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un evento ya registrado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_EVENTO_MODIFICADO",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "actuacion_causas_200",
+      "descripcion": "Registra los pasos D y E y las medidas de segunda linea (contrato v7): una seleccion de causas 4T enviada en otro orden (Trombina, Tono), un cambio de la seleccion (solo Tono), el «Hecho» del paso D sin causas, evitar la hipotermia, el TANN, la compresion externa de la aorta y el balon hemostatico (dominio HPP_SEGUNDA_LINEA); la atencion queda en P09 y el servidor guarda cada evento, y las causas con su respuesta, en el orden del catalogo.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000037-0000-4000-8000-000000000037"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P09",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000011-0000-4000-8000-000000000011",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "DIAGNOSTICO_4T",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": [
+                    "TROMBINA",
+                    "TONO"
+                  ]
+                }
+              },
+              {
+                "id": "50000012-0000-4000-8000-000000000012",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:53:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "DIAGNOSTICO_4T",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": [
+                    "TONO"
+                  ]
+                }
+              },
+              {
+                "id": "50000013-0000-4000-8000-000000000013",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:54:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "DIAGNOSTICO_4T",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000014-0000-4000-8000-000000000014",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:55:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "EVITAR_HIPOTERMIA",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000015-0000-4000-8000-000000000015",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:56:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_SEGUNDA_LINEA",
+                  "codigo": "TANN",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000016-0000-4000-8000-000000000016",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:57:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_SEGUNDA_LINEA",
+                  "codigo": "COMPRESION_EXTERNA_DE_LA_AORTA",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              },
+              {
+                "id": "50000017-0000-4000-8000-000000000017",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:58:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_SEGUNDA_LINEA",
+                  "codigo": "BALON_HEMOSTATICO",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "cuerpo": {
+          "message": "Atencion sincronizada.",
+          "error": null,
+          "code": 0,
+          "data": {
+            "version": "AAAAAAAAAAI=",
+            "estado": "APLICADA"
+          }
+        }
+      }
+    },
+    {
+      "id": "actuacion_causas_invalida_400",
+      "descripcion": "Las causas 4T solo las lleva la seleccion del diagnostico 4T: una dosis de oxitocina con causas se rechaza.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000038-0000-4000-8000-000000000038"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P08",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000011-0000-4000-8000-000000000011",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "OXITOCINA",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": 1,
+                  "causas": [
+                    "TONO"
+                  ]
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "actuacion_dominio_invalido_400",
+      "descripcion": "Un codigo solo vale en su dominio del catalogo: el TANN con el dominio HPP_AB_CDE se rechaza.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000039-0000-4000-8000-000000000039"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P09",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "50000011-0000-4000-8000-000000000011",
+                "clase": "ACTUACION",
+                "sucedidoEn": "2026-12-03T15:52:00.000-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "actuacion": {
+                  "dominio": "HPP_AB_CDE",
+                  "codigo": "TANN",
+                  "realizada": true,
+                  "via": null,
+                  "dosisOrdinal": null,
+                  "causas": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "conflicto_409",
+      "descripcion": "La app envia desde una version vieja: el servidor responde con su version y un resumen.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000002-0000-4000-8000-000000000002"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                },
+                {
+                  "id": "e0000001-0000-4000-8000-000000000001",
+                  "orden": 2,
+                  "estado": "CERRADA",
+                  "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000003-0000-4000-8000-000000000003"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P05",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 409,
+        "cuerpo": {
+          "message": "La atencion cambio en el servidor. Sincronice de nuevo.",
+          "error": {
+            "codigo": "HPP_VERSION_CONFLICTO",
+            "detalles": []
+          },
+          "code": 409,
+          "data": {
+            "versionServidor": "AAAAAAAAAAI=",
+            "resumen": {
+              "eventos": 1,
+              "estados": 2,
+              "cerrada": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "cuerpo_invalido_400",
+      "descripcion": "El cuerpo trae un campo desconocido (la atencion no admite datos fuera del contrato).",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000004-0000-4000-8000-000000000004"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": [],
+            "paciente": "no permitido"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "peso_invalido_400",
+      "descripcion": "El peso trae mas de un decimal: el contrato solo admite un decimal (kg).",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000012-0000-4000-8000-000000000012"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P03",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000002-0000-4000-8000-000000000002",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:43:30.456-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "d0000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "DATOS_INICIALES",
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": "1994-03-07",
+                  "pesoKg": 65.55
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "a1000001-0000-4000-8000-000000000001",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "NACIMIENTO_FECHA",
+                "valorAnterior": null,
+                "valorNuevo": "1994-03-07",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              },
+              {
+                "id": "a1000002-0000-4000-8000-000000000002",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "PESO_KG",
+                "valorAnterior": null,
+                "valorNuevo": "65.5",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "clave_invalida_400",
+      "descripcion": "La clave de idempotencia no es un UUID v4.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "no-es-uuid"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "La validacion fallo.",
+          "error": {
+            "codigo": "VALIDACION_FALLIDA",
+            "detalles": "<cualquiera>"
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "identificador_400",
+      "descripcion": "El identificador de la ruta no es el episodio del cuerpo.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "atencionId": "a0000063-0000-4000-8000-000000000063",
+        "cabeceras": {
+          "idempotency-key": "f0000005-0000-4000-8000-000000000005"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 400,
+        "cuerpo": {
+          "message": "El identificador de la ruta no coincide con el del cuerpo.",
+          "error": {
+            "codigo": "HPP_IDENTIFICADOR_INCONSISTENTE",
+            "detalles": []
+          },
+          "code": 400,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "sin_api_key_401",
+      "descripcion": "Falta la cabecera X-API-Key.",
+      "auth": "sin_api_key",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 401,
+        "cuerpo": {
+          "message": "Se requiere una API Key.",
+          "error": {
+            "codigo": "API_KEY_REQUERIDA",
+            "detalles": []
+          },
+          "code": 401,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "sin_token_401",
+      "descripcion": "Falta el token de acceso del usuario.",
+      "auth": "sin_token",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 401,
+        "cuerpo": {
+          "message": "Se requiere un token de acceso.",
+          "error": {
+            "codigo": "TOKEN_REQUERIDO",
+            "detalles": []
+          },
+          "code": 401,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "sin_permiso_403",
+      "descripcion": "La API Key no tiene el permiso hpp:sync.",
+      "auth": "sin_permiso",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "message": "La API Key no tiene el permiso requerido.",
+          "error": {
+            "codigo": "API_KEY_SIN_PERMISO",
+            "detalles": []
+          },
+          "code": 403,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "atencion_ajena_403",
+      "descripcion": "La atencion pertenece a otro usuario.",
+      "auth": "completa",
+      "usuario": "B",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000006-0000-4000-8000-000000000006"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 403,
+        "cuerpo": {
+          "message": "No tiene acceso a esta atencion.",
+          "error": {
+            "codigo": "HPP_ATENCION_AJENA",
+            "detalles": []
+          },
+          "code": 403,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "cuerpo_grande_413",
+      "descripcion": "El cuerpo supera 1 MiB.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000007-0000-4000-8000-000000000007"
+        },
+        "cuerpoDeBytes": 1048577
+      },
+      "respuesta": {
+        "estado": 413,
+        "cuerpo": {
+          "message": "El cuerpo supera el maximo de 1048576 bytes.",
+          "error": {
+            "codigo": "CUERPO_DEMASIADO_GRANDE",
+            "detalles": []
+          },
+          "code": 413,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "tipo_contenido_415",
+      "descripcion": "El tipo de contenido no es application/json.",
+      "auth": "completa",
+      "antes": [],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000008-0000-4000-8000-000000000008"
+        },
+        "contentType": "text/plain",
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 415,
+        "cuerpo": {
+          "message": "El contenido debe ser application/json.",
+          "error": {
+            "codigo": "TIPO_DE_CONTENIDO_INVALIDO",
+            "detalles": []
+          },
+          "code": 415,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "evento_modificado_422",
+      "descripcion": "Un evento ya registrado llega con otro contenido.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000009-0000-4000-8000-000000000009"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "MEDIANA_ALTA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un evento ya registrado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_EVENTO_MODIFICADO",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "auditoria_modificada_422",
+      "descripcion": "Un registro de auditoria ya guardado llega con otro contenido: la auditoria no se corrige.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        },
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000010-0000-4000-8000-000000000010"
+          },
+          "cuerpo": {
+            "versionBase": "AAAAAAAAAAE=",
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P03",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                },
+                {
+                  "id": "d0000002-0000-4000-8000-000000000002",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:43:30.456-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": "d0000001-0000-4000-8000-000000000001",
+                  "motivoCorreccion": "DATOS_INICIALES",
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": "1994-03-07",
+                    "pesoKg": 65.5
+                  }
+                }
+              ],
+              "auditoria": [
+                {
+                  "id": "a1000001-0000-4000-8000-000000000001",
+                  "eventoId": "d0000002-0000-4000-8000-000000000002",
+                  "campo": "NACIMIENTO_FECHA",
+                  "valorAnterior": null,
+                  "valorNuevo": "1994-03-07",
+                  "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+                },
+                {
+                  "id": "a1000002-0000-4000-8000-000000000002",
+                  "eventoId": "d0000002-0000-4000-8000-000000000002",
+                  "campo": "PESO_KG",
+                  "valorAnterior": null,
+                  "valorNuevo": "65.5",
+                  "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000011-0000-4000-8000-000000000011"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAI=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P03",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              },
+              {
+                "id": "d0000002-0000-4000-8000-000000000002",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:43:30.456-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": "d0000001-0000-4000-8000-000000000001",
+                "motivoCorreccion": "DATOS_INICIALES",
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": "1994-03-07",
+                  "pesoKg": 65.5
+                }
+              }
+            ],
+            "auditoria": [
+              {
+                "id": "a1000001-0000-4000-8000-000000000001",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "NACIMIENTO_FECHA",
+                "valorAnterior": null,
+                "valorNuevo": "1994-03-07",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              },
+              {
+                "id": "a1000002-0000-4000-8000-000000000002",
+                "eventoId": "d0000002-0000-4000-8000-000000000002",
+                "campo": "PESO_KG",
+                "valorAnterior": null,
+                "valorNuevo": "66.5",
+                "ocurridoEn": "2026-12-03T15:43:30.456-05:00"
+              }
+            ]
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "Un registro de auditoria ya guardado no puede cambiar su contenido.",
+          "error": {
+            "codigo": "HPP_AUDITORIA_MODIFICADA",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "clave_reutilizada_422",
+      "descripcion": "La clave de idempotencia ya se uso con un contenido distinto.",
+      "auth": "completa",
+      "antes": [
+        {
+          "cabeceras": {
+            "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+          },
+          "cuerpo": {
+            "versionBase": null,
+            "atencion": {
+              "episodioId": "a0000001-0000-4000-8000-000000000001",
+              "visitaId": "b0000001-0000-4000-8000-000000000001",
+              "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+              "cerradoEn": null,
+              "pasoActual": "P01",
+              "estados": [
+                {
+                  "id": "c0000001-0000-4000-8000-000000000001",
+                  "orden": 1,
+                  "estado": "ABIERTA",
+                  "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                  "motivo": null,
+                  "continuaAtencion": null
+                }
+              ],
+              "eventos": [
+                {
+                  "id": "d0000001-0000-4000-8000-000000000001",
+                  "clase": "HPP_INICIO",
+                  "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                  "parametroVersionId": null,
+                  "contenidoVersionId": null,
+                  "corrigeEventoId": null,
+                  "motivoCorreccion": null,
+                  "inicio": {
+                    "complejidad": "BAJA",
+                    "nacimientoFecha": null,
+                    "pesoKg": null
+                  }
+                }
+              ],
+              "auditoria": []
+            }
+          }
+        }
+      ],
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": "AAAAAAAAAAE=",
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": "2026-12-03T16:10:00.000-05:00",
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              },
+              {
+                "id": "e0000001-0000-4000-8000-000000000001",
+                "orden": 2,
+                "estado": "CERRADA",
+                "ocurridoEn": "2026-12-03T16:10:00.000-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "cuerpo": {
+          "message": "La clave de idempotencia ya se uso con un contenido distinto.",
+          "error": {
+            "codigo": "HPP_CLAVE_REUTILIZADA",
+            "detalles": []
+          },
+          "code": 422,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "limite_429",
+      "descripcion": "La instalacion supero su limite de envios por minuto.",
+      "auth": "completa",
+      "antes": [],
+      "soloConServidor": true,
+      "repeticiones": 3,
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 429,
+        "cuerpo": {
+          "message": "Demasiadas solicitudes.",
+          "error": {
+            "codigo": "RATE_LIMIT_EXCEDIDO",
+            "detalles": []
+          },
+          "code": 429,
+          "data": null
+        }
+      }
+    },
+    {
+      "id": "base_no_disponible_503",
+      "descripcion": "La base de datos no responde: se pide reintentar despues.",
+      "auth": "completa",
+      "antes": [],
+      "falla": "base_no_disponible",
+      "peticion": {
+        "cabeceras": {
+          "idempotency-key": "f0000001-0000-4000-8000-000000000001"
+        },
+        "cuerpo": {
+          "versionBase": null,
+          "atencion": {
+            "episodioId": "a0000001-0000-4000-8000-000000000001",
+            "visitaId": "b0000001-0000-4000-8000-000000000001",
+            "abiertoEn": "2026-12-03T15:42:10.123-05:00",
+            "cerradoEn": null,
+            "pasoActual": "P01",
+            "estados": [
+              {
+                "id": "c0000001-0000-4000-8000-000000000001",
+                "orden": 1,
+                "estado": "ABIERTA",
+                "ocurridoEn": "2026-12-03T15:42:10.123-05:00",
+                "motivo": null,
+                "continuaAtencion": null
+              }
+            ],
+            "eventos": [
+              {
+                "id": "d0000001-0000-4000-8000-000000000001",
+                "clase": "HPP_INICIO",
+                "sucedidoEn": "2026-12-03T15:42:10.123-05:00",
+                "parametroVersionId": null,
+                "contenidoVersionId": null,
+                "corrigeEventoId": null,
+                "motivoCorreccion": null,
+                "inicio": {
+                  "complejidad": "BAJA",
+                  "nacimientoFecha": null,
+                  "pesoKg": null
+                }
+              }
+            ],
+            "auditoria": []
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 503,
+        "cabeceras": {
+          "retry-after": "<cualquiera>"
+        },
+        "cuerpo": {
+          "message": "El servicio no puede atender la solicitud en este momento.",
+          "error": {
+            "codigo": "BASE_NO_DISPONIBLE",
+            "detalles": []
+          },
+          "code": 503,
+          "data": null
+        }
+      }
+    }
+  ],
+  "canonicos": [
+    {
+      "caso": "crear_201",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"}],\"pasoActual\":\"P01\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "8e86dfcbd02c2b6954df8c9714dfec8838c05da2f173beee2ca1435e032374d4"
+    },
+    {
+      "caso": "actualizar_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":\"2026-12-03T16:10:00.000-05:00\",\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1},{\"continuaAtencion\":null,\"estado\":\"CERRADA\",\"id\":\"e0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T16:10:00.000-05:00\",\"orden\":2}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"}],\"pasoActual\":\"P01\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "9f32db311ab336d1909fd78cbf67867ac69f8af7d6c86b0b51efbd63f73fc28c"
+    },
+    {
+      "caso": "datos_basicos_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[{\"campo\":\"NACIMIENTO_FECHA\",\"eventoId\":\"d0000002-0000-4000-8000-000000000002\",\"id\":\"a1000001-0000-4000-8000-000000000001\",\"ocurridoEn\":\"2026-12-03T15:43:30.456-05:00\",\"valorAnterior\":null,\"valorNuevo\":\"1994-03-07\"},{\"campo\":\"PESO_KG\",\"eventoId\":\"d0000002-0000-4000-8000-000000000002\",\"id\":\"a1000002-0000-4000-8000-000000000002\",\"ocurridoEn\":\"2026-12-03T15:43:30.456-05:00\",\"valorAnterior\":null,\"valorNuevo\":\"65.5\"}],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":\"d0000001-0000-4000-8000-000000000001\",\"id\":\"d0000002-0000-4000-8000-000000000002\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":\"1994-03-07\",\"pesoKg\":65.5},\"motivoCorreccion\":\"DATOS_INICIALES\",\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:43:30.456-05:00\"}],\"pasoActual\":\"P03\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "9ba8148754159ef7b8ae1bbd409737740f786ef7eedda0a8dc8855e2dfbca3f4"
+    },
+    {
+      "caso": "medicion_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":\"2026-12-03T16:10:00.000-05:00\",\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1},{\"continuaAtencion\":null,\"estado\":\"CERRADA\",\"id\":\"e0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T16:10:00.000-05:00\",\"orden\":2}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"clase\":\"HPP_MEDICION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000003-0000-4000-8000-000000000003\",\"medicion\":{\"colapsoCoagulopatia\":false,\"fc\":110,\"hemoglobinaEstado\":\"MENOR_DE_10\",\"hemoglobinaGdl\":9.5,\"llenadoCapilar\":\"HASTA_3_SEG\",\"metodo\":\"BOLSA_GRADUADA\",\"perfusion\":\"NORMAL\",\"sangradoMl\":600,\"sensorio\":\"NORMAL\",\"tad\":60,\"tas\":100,\"temperaturaC\":36.5,\"tiempoSangrado\":\"MENOS_DE_2H\",\"tonoAnormal\":false,\"versionReglas\":\"HPP-PARAM-2026-12-03-borrador\"},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:50:00.000-05:00\"}],\"pasoActual\":\"P05\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "2ddabfcf4162c36b19a0cfd25da83b677987f720280e5b4f747390613e2a613c"
+    },
+    {
+      "caso": "medicion_minima_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":\"2026-12-03T16:10:00.000-05:00\",\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1},{\"continuaAtencion\":null,\"estado\":\"CERRADA\",\"id\":\"e0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T16:10:00.000-05:00\",\"orden\":2}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"clase\":\"HPP_MEDICION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000004-0000-4000-8000-000000000004\",\"medicion\":{\"colapsoCoagulopatia\":null,\"fc\":80,\"hemoglobinaEstado\":null,\"hemoglobinaGdl\":null,\"llenadoCapilar\":null,\"metodo\":null,\"perfusion\":null,\"sangradoMl\":0,\"sensorio\":null,\"tad\":50,\"tas\":90,\"temperaturaC\":null,\"tiempoSangrado\":\"DOS_HORAS_O_MAS\",\"tonoAnormal\":null,\"versionReglas\":\"HPP-PARAM-2026-12-03-borrador\"},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:50:00.000-05:00\"}],\"pasoActual\":\"P05\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "f591e914369a5eed38dafa24721694014c9f2ac2f3234bc38454c8bd205a51bc"
+    },
+    {
+      "caso": "activacion_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[{\"campo\":\"LIDER\",\"eventoId\":\"70000001-0000-4000-8000-000000000001\",\"id\":\"90000001-0000-4000-8000-000000000001\",\"ocurridoEn\":\"2026-12-03T15:55:00.000-05:00\",\"valorAnterior\":null,\"valorNuevo\":\"Dra. Perez (ginecologia)\"}],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"activacion\":{\"equipoDefinido\":false,\"lider\":\"Dra. Perez (ginecologia)\"},\"clase\":\"HPP_ACTIVACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"70000001-0000-4000-8000-000000000001\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:55:00.000-05:00\"},{\"activacion\":{\"equipoDefinido\":true,\"lider\":\"Dra. Perez (ginecologia)\"},\"clase\":\"HPP_ACTIVACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":\"70000001-0000-4000-8000-000000000001\",\"id\":\"70000002-0000-4000-8000-000000000002\",\"motivoCorreccion\":\"EQUIPO_DEFINIDO\",\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:56:30.000-05:00\"}],\"pasoActual\":\"P07\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "5aebbca28ee0a5d88c776a61b250622721f4dfb291b6e3a2c89c9effa87c38da"
+    },
+    {
+      "caso": "contacto_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"clase\":\"CONTACTO\",\"contacto\":{\"motivo\":\"CONFIRMACION_HPP\"},\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"80000001-0000-4000-8000-000000000001\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:50:00.000-05:00\"},{\"clase\":\"CONTACTO\",\"contacto\":{\"motivo\":\"ESTADIO\"},\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"80000002-0000-4000-8000-000000000002\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:58:00.000-05:00\"}],\"pasoActual\":\"P07\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "ab2d0acb8427e80bc397f0f1a3e8ba7b1cdccd99666ed6c0204946892e17c611"
+    },
+    {
+      "caso": "actuacion_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"VIA_AEREA_PERMEABLE\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000001-0000-4000-8000-000000000001\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:52:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"MISOPROSTOL\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":1,\"realizada\":true,\"via\":\"SUBLINGUAL\"},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000002-0000-4000-8000-000000000002\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:53:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"MISOPROSTOL\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":1,\"realizada\":false,\"via\":\"SUBLINGUAL\"},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":\"50000002-0000-4000-8000-000000000002\",\"id\":\"50000003-0000-4000-8000-000000000003\",\"motivoCorreccion\":\"ERROR_DE_REGISTRO\",\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:54:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"MISOPROSTOL\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":2,\"realizada\":true,\"via\":\"INTRARRECTAL\"},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000004-0000-4000-8000-000000000004\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:55:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"OXITOCINA\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":1,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000005-0000-4000-8000-000000000005\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:56:00.000-05:00\"}],\"pasoActual\":\"P08\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "510261f7d7b1349106f926d910569e908b7896b5e1d1042f95fef519ea1e38e2"
+    },
+    {
+      "caso": "actuacion_causas_200",
+      "canonico": "{\"atencion\":{\"abiertoEn\":\"2026-12-03T15:42:10.123-05:00\",\"auditoria\":[],\"cerradoEn\":null,\"episodioId\":\"a0000001-0000-4000-8000-000000000001\",\"estados\":[{\"continuaAtencion\":null,\"estado\":\"ABIERTA\",\"id\":\"c0000001-0000-4000-8000-000000000001\",\"motivo\":null,\"ocurridoEn\":\"2026-12-03T15:42:10.123-05:00\",\"orden\":1}],\"eventos\":[{\"clase\":\"HPP_INICIO\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"d0000001-0000-4000-8000-000000000001\",\"inicio\":{\"complejidad\":\"BAJA\",\"nacimientoFecha\":null,\"pesoKg\":null},\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:42:10.123-05:00\"},{\"actuacion\":{\"causas\":[\"TONO\",\"TROMBINA\"],\"codigo\":\"DIAGNOSTICO_4T\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000011-0000-4000-8000-000000000011\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:52:00.000-05:00\"},{\"actuacion\":{\"causas\":[\"TONO\"],\"codigo\":\"DIAGNOSTICO_4T\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000012-0000-4000-8000-000000000012\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:53:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"DIAGNOSTICO_4T\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000013-0000-4000-8000-000000000013\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:54:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"EVITAR_HIPOTERMIA\",\"dominio\":\"HPP_AB_CDE\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000014-0000-4000-8000-000000000014\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:55:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"TANN\",\"dominio\":\"HPP_SEGUNDA_LINEA\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000015-0000-4000-8000-000000000015\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:56:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"COMPRESION_EXTERNA_DE_LA_AORTA\",\"dominio\":\"HPP_SEGUNDA_LINEA\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000016-0000-4000-8000-000000000016\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:57:00.000-05:00\"},{\"actuacion\":{\"causas\":null,\"codigo\":\"BALON_HEMOSTATICO\",\"dominio\":\"HPP_SEGUNDA_LINEA\",\"dosisOrdinal\":null,\"realizada\":true,\"via\":null},\"clase\":\"ACTUACION\",\"contenidoVersionId\":null,\"corrigeEventoId\":null,\"id\":\"50000017-0000-4000-8000-000000000017\",\"motivoCorreccion\":null,\"parametroVersionId\":null,\"sucedidoEn\":\"2026-12-03T15:58:00.000-05:00\"}],\"pasoActual\":\"P09\",\"visitaId\":\"b0000001-0000-4000-8000-000000000001\"}}",
+      "huella": "b2579771bcf9c8dcb9a40f44c67eb1628887ca65e426e0ac86891fc00cfd200a"
+    }
+  ]
+}

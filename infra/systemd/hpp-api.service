@@ -1,0 +1,54 @@
+# Unidad systemd del servicio HPP (infrastructure-design.md 3.1 y 11; tramo C2, paso 50).
+#
+# Una instancia por dominio de falla. El contenedor corre con sistema de archivos raiz de solo
+# lectura, sin capacidades, sin privilegios nuevos y con 2 CPU y 2 GiB. La imagen se identifica
+# SIEMPRE por resumen (digest): el agente de despliegue escribe HPP_IMAGE en hpp-image.env.
+#
+# Archivos que debe dejar el despliegue (rol de Ansible `hpp_container`):
+#   /etc/hpp/hpp-image.env  HPP_IMAGE=<registro>/<repositorio-ecr>@sha256:<resumen>        (lo cambia el agente)
+#   /etc/hpp/hpp-api.env    valores NO secretos (APP_ENV, DB_SERVER, DB_DATABASE, ...)
+#   /etc/hpp/certs/         certificado de la autoridad de la base, solo lectura
+# Secretos del tiempo de ejecucion (los crea el agente desde el gestor de secretos, nunca la imagen
+# ni el repositorio): podman secret hpp_jwt_access_secret, hpp_db_user y hpp_db_password.
+#
+# El tiempo de ejecucion candidato es Podman. Con Docker, cambie `podman` por `docker` y reemplace
+# `--secret` por `--env-file` apuntando a un archivo 0600 que aprovisione el agente.
+
+[Unit]
+Description=Servicio HPP de la Fundacion Valle del Lili (contenedor)
+Documentation=file:///opt/hpp/docs/runbooks/despliegue.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+# La detencion ordenada del servicio espera hasta 15 s (SHUTDOWN_GRACE_MS) a las solicitudes en
+# curso: el tiempo de espera de systemd es mayor.
+TimeoutStartSec=120
+TimeoutStopSec=20
+EnvironmentFile=/etc/hpp/hpp-image.env
+ExecStartPre=-/usr/bin/podman rm --force --ignore hpp-api
+ExecStart=/usr/bin/podman run --name hpp-api --rm --init \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop=ALL \
+  --security-opt=no-new-privileges \
+  --cpus=2 --memory=2g --memory-swap=2g --pids-limit=256 \
+  --publish 127.0.0.1:3000:3000 \
+  --env-file /etc/hpp/hpp-api.env \
+  --env NODE_OPTIONS=--max-old-space-size=1536 \
+  --env NODE_EXTRA_CA_CERTS=/etc/hpp/certs/db-ca.pem \
+  --volume /etc/hpp/certs:/etc/hpp/certs:ro \
+  --secret hpp_jwt_access_secret,type=env,target=JWT_ACCESS_SECRET \
+  --secret hpp_db_user,type=env,target=DB_USER \
+  --secret hpp_db_password,type=env,target=DB_PASSWORD \
+  --health-cmd "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health" \
+  --health-interval 30s --health-timeout 5s --health-retries 3 --health-start-period 30s \
+  --log-driver journald \
+  ${HPP_IMAGE}
+ExecStop=/usr/bin/podman stop --time 18 hpp-api
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,79 @@
+version: 0.2
+
+# Canalizacion de CodeBuild del servicio (infrastructure-design.md 4; nfr-design-patterns.md 2.9).
+#
+# Etapas: verificar (tipos, estilo, pruebas con cobertura >= 80 %, propiedades con 1.000 casos,
+# auditoria de dependencias, SBOM) y construir (imagen con la etiqueta de 12 caracteres de la
+# confirmacion; se registra el resumen -digest- de la imagen). Cualquier falla detiene la
+# canalizacion y NO se publica nada.
+#
+# Variables que se cambian en el proyecto de CodeBuild, sin tocar este archivo:
+#   TARGET_ENV       dev, qas o prd. `dev-latest` solo se publica con dev.
+#   ECR_REPOSITORY   repositorio de ECR del ambiente (con etiquetas inmutables en qas y prd).
+#   NODE_IMAGE       imagen base fijada por resumen, por ejemplo node:24-alpine@sha256:...
+#                    (se obtiene con `docker buildx imagetools inspect node:24-alpine`). Si queda
+#                    vacia, se usa la del Dockerfile.
+# La credencial que construye NO es la que autoriza el despliegue a prd (SECURITY-12).
+
+env:
+  variables:
+    AWS_DEFAULT_REGION: us-east-1
+    ECR_REPOSITORY: hpp-dev-hpp
+    CONTAINER_NAME: hpp
+    TARGET_ENV: dev
+    NODE_IMAGE: ''
+    # Con CI definida, las pruebas de propiedades (tests/helpers/property.ts) corren 1.000 casos.
+    CI: 'true'
+
+phases:
+  install:
+    runtime-versions:
+      # El servicio exige Node >= 24 (package.json, engines). Si la imagen de CodeBuild elegida no
+      # trae Node 24, use una imagen mas reciente o instale Node 24 en esta etapa.
+      nodejs: 24
+    commands:
+      - node --version
+      - npm --version
+
+  pre_build:
+    commands:
+      # Verificar. Los scripts de instalacion se deshabilitan: ningun binario nativo del proyecto
+      # los necesita y una dependencia de produccion ejecuta telemetria saliente en su postinstall.
+      - npm ci --ignore-scripts
+      - npm run verify
+      - npx vitest run property
+      - npm audit --audit-level=high
+      - mkdir -p reports
+      - npm sbom --sbom-format cyclonedx > reports/sbom.cdx.json
+      # Identidad de la imagen.
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - ECR_HOST=${ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
+      - ECR_URI=${ECR_HOST}/${ECR_REPOSITORY}
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-12)
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin ${ECR_HOST}
+
+  build:
+    commands:
+      - docker build ${NODE_IMAGE:+--build-arg NODE_IMAGE=$NODE_IMAGE} --label org.opencontainers.image.revision=${CODEBUILD_RESOLVED_SOURCE_VERSION} -t ${ECR_URI}:${IMAGE_TAG} .
+      # `dev-latest` es mutable y solo existe en dev; qas y prd usan etiquetas inmutables.
+      - if [ "$TARGET_ENV" = "dev" ]; then docker tag ${ECR_URI}:${IMAGE_TAG} ${ECR_URI}:dev-latest; fi
+
+  post_build:
+    commands:
+      # post_build corre aunque la etapa anterior falle: no se publica nada en ese caso.
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ]; then
+          docker push ${ECR_URI}:${IMAGE_TAG}
+          if [ "$TARGET_ENV" = "dev" ]; then docker push ${ECR_URI}:dev-latest; fi
+          IMAGE_DIGEST=$(aws ecr describe-images --repository-name ${ECR_REPOSITORY} --image-ids imageTag=${IMAGE_TAG} --query 'imageDetails[0].imageDigest' --output text)
+          # La promocion a qas y prd se hace SIEMPRE por este resumen, nunca por la etiqueta.
+          echo "${ECR_URI}@${IMAGE_DIGEST}" > reports/image-digest.txt
+          cat reports/image-digest.txt
+          printf '[{"name":"%s","imageUri":"%s"}]' "$CONTAINER_NAME" "${ECR_URI}:${IMAGE_TAG}" > imagedefinitions.json
+        fi
+
+artifacts:
+  files:
+    - imagedefinitions.json
+    - reports/image-digest.txt
+    - reports/sbom.cdx.json
