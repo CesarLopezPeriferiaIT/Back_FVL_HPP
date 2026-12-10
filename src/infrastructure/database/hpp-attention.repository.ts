@@ -1,8 +1,6 @@
 /**
  * Atencion HPP sobre SQL Server: episodio, visita, estados y eventos con el detalle de su clase
- * (inicio en mat_hpp_inicio, medicion en mat_hpp_medicion, activacion en mat_hpp_activacion y su
- * lider en la fila `LIDER` de mat_hpp_equipo, contacto con el Hospital Padrino en mat_contacto, pasos A-B-C y
- * medicamentos en mat_actuacion).
+ * (inicio en mat_hpp_inicio y medicion en mat_hpp_medicion).
  *
  * Las fechas viajan como texto ISO 8601 y se convierten en la base con `CAST(... AS
  * datetimeoffset(3))`, que conserva el desplazamiento horario enviado por la app; al leer se
@@ -11,27 +9,21 @@
  * el bloqueo de rango hace esperar a un segundo envio que intente crear la misma.
  *
  * @author Jorge Vidal Orozco
- * @version 1.6.0
+ * @version 1.2.0
  */
 import sql from 'mssql';
 import type { AtencionesHpp } from '../../domain/hpp/ports.js';
-import { CAUSAS_4T, DOMINIO_CAUSAS_4T } from '../../domain/hpp/types.js';
 import type {
-  Causa4T,
-  CodigoActuacion,
   Complejidad,
-  DominioActuacion,
   EstadoDto,
   EstadoHemoglobina,
   EstadoVisita,
   EventoDto,
   LlenadoCapilar,
   MetodoMedicion,
-  MotivoContacto,
   Perfusion,
   Sensorio,
   TiempoSangrado,
-  ViaActuacion,
 } from '../../domain/hpp/types.js';
 import {
   APP_HPP,
@@ -84,19 +76,6 @@ interface FilaEvento {
   hemoglobina_g_dl: number | null;
   colapso_coagulopatia: boolean | null;
   version_reglas: string | null;
-  // Detalle de activacion (nulo en las otras clases): el lider es nulo si no se escribio.
-  equipo_definido: boolean | null;
-  lider: string | null;
-  // Detalle de contacto (nulo en las otras clases): codigo del motivo.
-  contacto_motivo: string | null;
-  // Detalle de actuacion (nulo en las otras clases): codigo, si se realizo, via y numero de dosis.
-  actuacion_dominio: string | null;
-  actuacion_codigo: string | null;
-  actuacion_realizada: boolean | null;
-  actuacion_via: string | null;
-  actuacion_dosis_ordinal: number | null;
-  // Las cuatro causas 4T con su respuesta («TONO:1,TRAUMA:0,...»); nulo si el evento no es una seleccion.
-  actuacion_causas: string | null;
 }
 
 interface FilaVersion {
@@ -128,13 +107,6 @@ const requerido = <T>(valor: T | null, columna: string): T => {
   }
   return valor;
 };
-
-// Las causas 4T de una seleccion («TONO:1,TRAUMA:0,TEJIDO:1,TROMBINA:0»): las marcadas, en el orden del
-// catalogo. Un evento sin filas de seleccion (el «Hecho» del paso D o cualquier otra actuacion) no tiene causas.
-const causasDeFila = (valor: string | null): Causa4T[] | null =>
-  valor === null
-    ? null
-    : CAUSAS_4T.filter((causa) => valor.split(',').includes(`${causa}:1`));
 
 const opcionalNumero = (valor: number | null): number | null =>
   valor === null ? null : Number(valor);
@@ -174,39 +146,6 @@ const aEvento = (fila: FilaEvento): EventoDto => {
         hemoglobinaGdl: opcionalNumero(fila.hemoglobina_g_dl),
         colapsoCoagulopatia: fila.colapso_coagulopatia,
         versionReglas: requerido(fila.version_reglas, 'version_reglas').trim(),
-      },
-    };
-  }
-  if (fila.clase.trim() === 'HPP_ACTIVACION') {
-    return {
-      ...comunes,
-      clase: 'HPP_ACTIVACION',
-      activacion: {
-        equipoDefinido: requerido(fila.equipo_definido, 'equipo_definido'),
-        lider: fila.lider === null ? null : fila.lider.trim(),
-      },
-    };
-  }
-  if (fila.clase.trim() === 'CONTACTO') {
-    return {
-      ...comunes,
-      clase: 'CONTACTO',
-      contacto: {
-        motivo: requerido(opcionalTexto<MotivoContacto>(fila.contacto_motivo), 'motivo'),
-      },
-    };
-  }
-  if (fila.clase.trim() === 'ACTUACION') {
-    return {
-      ...comunes,
-      clase: 'ACTUACION',
-      actuacion: {
-        dominio: requerido(opcionalTexto<DominioActuacion>(fila.actuacion_dominio), 'dominio'),
-        codigo: requerido(opcionalTexto<CodigoActuacion>(fila.actuacion_codigo), 'codigo'),
-        realizada: requerido(fila.actuacion_realizada, 'realizada'),
-        via: opcionalTexto<ViaActuacion>(fila.actuacion_via),
-        dosisOrdinal: opcionalNumero(fila.actuacion_dosis_ordinal),
-        causas: causasDeFila(fila.actuacion_causas),
       },
     };
   }
@@ -328,23 +267,12 @@ export const createHppAttentionRepository = (solicitud: FabricaDeSolicitudes): A
                 i.peso_kg,
                 m.sangrado_ml, m.metodo, m.tiempo_sangrado, m.tono_anormal, m.tas, m.tad, m.fc,
                 m.temperatura, m.sensorio, m.perfusion, m.llenado_capilar, m.hemoglobina_estado,
-                m.hemoglobina_g_dl, m.colapso_coagulopatia, m.version_reglas,
-                a.equipo_definido, q.identificacion_local AS lider, c.motivo AS contacto_motivo,
-                t.dominio AS actuacion_dominio, t.codigo AS actuacion_codigo,
-                t.realizada AS actuacion_realizada, t.via AS actuacion_via,
-                t.dosis_ordinal AS actuacion_dosis_ordinal,
-                (SELECT STRING_AGG(CONCAT(s.opcion_codigo, ':', CAST(s.respuesta AS int)), ',')
-                   FROM dbo.mat_seleccion AS s
-                  WHERE s.evento_id = e.id AND s.dominio = 'HPP_4T') AS actuacion_causas
+                m.hemoglobina_g_dl, m.colapso_coagulopatia, m.version_reglas
          FROM dbo.mat_evento AS e
          LEFT JOIN dbo.mat_hpp_inicio AS i ON i.evento_id = e.id
          LEFT JOIN dbo.mat_hpp_medicion AS m ON m.evento_id = e.id
-         LEFT JOIN dbo.mat_hpp_activacion AS a ON a.evento_id = e.id
-         LEFT JOIN dbo.mat_hpp_equipo AS q ON q.activacion_id = e.id AND q.posicion = 'LIDER'
-         LEFT JOIN dbo.mat_contacto AS c ON c.evento_id = e.id
-         LEFT JOIN dbo.mat_actuacion AS t ON t.evento_id = e.id
          WHERE e.visita_id = @visitaId
-           AND e.clase IN ('HPP_INICIO', 'HPP_MEDICION', 'HPP_ACTIVACION', 'CONTACTO', 'ACTUACION')
+           AND e.clase IN ('HPP_INICIO', 'HPP_MEDICION')
          ORDER BY e.sucedido_en, e.id`,
       );
     return resultado.recordset.map(aEvento);
@@ -420,79 +348,6 @@ export const createHppAttentionRepository = (solicitud: FabricaDeSolicitudes): A
               @tas, @tad, @fc, @temperatura, @sensorio, @perfusion, @llenadoCapilar,
               @hemoglobinaEstado, @hemoglobinaGdl, @colapsoCoagulopatia, @versionReglas)`,
         );
-      return;
-    }
-    if (evento.clase === 'HPP_ACTIVACION') {
-      const { activacion } = evento;
-      await solicitud()
-        .input('eventoId', sql.UniqueIdentifier, evento.id)
-        .input('visitaId', sql.UniqueIdentifier, visitaId)
-        .input('clase', sql.VarChar(40), evento.clase)
-        .input('equipoDefinido', sql.Bit, activacion.equipoDefinido)
-        .query(
-          `INSERT INTO dbo.mat_hpp_activacion (evento_id, clase, visita_id, equipo_definido)
-           VALUES (@eventoId, @clase, @visitaId, @equipoDefinido)`,
-        );
-      // El lider es una fila de mat_hpp_equipo con su texto libre (`identificacion_local`); la hora
-      // de asignacion es la del evento. Sin texto no hay fila.
-      if (activacion.lider !== null) {
-        await solicitud()
-          .input('eventoId', sql.UniqueIdentifier, evento.id)
-          .input('lider', sql.NVarChar(120), activacion.lider)
-          .input('asignadaEn', sql.VarChar(40), evento.sucedidoEn)
-          .query(
-            `INSERT INTO dbo.mat_hpp_equipo (activacion_id, posicion, identificacion_local, asignada_en)
-             VALUES (@eventoId, 'LIDER', @lider, CAST(@asignadaEn AS datetimeoffset(3)))`,
-          );
-      }
-      return;
-    }
-    if (evento.clase === 'CONTACTO') {
-      // El motivo es el codigo del aviso; `realizado` es siempre verdadero: solo se registra lo hecho.
-      await solicitud()
-        .input('eventoId', sql.UniqueIdentifier, evento.id)
-        .input('clase', sql.VarChar(40), evento.clase)
-        .input('motivo', sql.NVarChar(250), evento.contacto.motivo)
-        .query(
-          `INSERT INTO dbo.mat_contacto (evento_id, clase, motivo, realizado)
-           VALUES (@eventoId, @clase, @motivo, 1)`,
-        );
-      return;
-    }
-    if (evento.clase === 'ACTUACION') {
-      // Sin dosis ni unidad: la dosis es la del protocolo y la app no la envia (D14-05). `app` es la de la visita.
-      const { actuacion } = evento;
-      await solicitud()
-        .input('eventoId', sql.UniqueIdentifier, evento.id)
-        .input('clase', sql.VarChar(40), evento.clase)
-        .input('dominio', sql.VarChar(40), actuacion.dominio)
-        .input('codigo', sql.VarChar(40), actuacion.codigo)
-        .input('realizada', sql.Bit, actuacion.realizada)
-        .input('via', sql.NVarChar(40), actuacion.via)
-        .input('app', sql.Char(3), APP_HPP)
-        .input('dosisOrdinal', sql.SmallInt, actuacion.dosisOrdinal)
-        .query(
-          `INSERT INTO dbo.mat_actuacion
-             (evento_id, clase, dominio, codigo, realizada, via, app, dosis_ordinal)
-           VALUES (@eventoId, @clase, @dominio, @codigo, @realizada, @via, @app, @dosisOrdinal)`,
-        );
-      // Una seleccion de causas 4T guarda las cuatro opciones con su respuesta (1 marcada, 0 no): asi una
-      // seleccion vacia se distingue del «Hecho» del paso D, que no tiene filas.
-      if (actuacion.causas !== null) {
-        for (const causa of CAUSAS_4T) {
-          await solicitud()
-            .input('eventoId', sql.UniqueIdentifier, evento.id)
-            .input('clase', sql.VarChar(40), evento.clase)
-            .input('dominio', sql.VarChar(40), DOMINIO_CAUSAS_4T)
-            .input('opcion', sql.VarChar(40), causa)
-            .input('respuesta', sql.Bit, actuacion.causas.includes(causa))
-            .input('app', sql.Char(3), APP_HPP)
-            .query(
-              `INSERT INTO dbo.mat_seleccion (evento_id, dominio, opcion_codigo, respuesta, clase, app)
-               VALUES (@eventoId, @dominio, @opcion, @respuesta, @clase, @app)`,
-            );
-        }
-      }
       return;
     }
     await solicitud()

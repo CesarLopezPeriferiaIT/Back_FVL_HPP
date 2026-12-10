@@ -8,9 +8,6 @@
 import { describe, expect, it } from 'vitest';
 import { documentoOpenApi } from '../../src/http/openapi.js';
 import {
-  EJEMPLO_CUERPO_CON_ACTUACION,
-  EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA,
-  EJEMPLO_CUERPO_CON_CONTACTO,
   EJEMPLO_CUERPO_CON_MEDICION,
   EJEMPLO_CUERPO_SINCRONIZACION,
   EJEMPLO_RESPUESTA_APLICADA,
@@ -130,66 +127,6 @@ describe('OpenAPI del PUT de sincronizacion', () => {
     const ejemplos = operacion?.requestBody.content['application/json'].examples ?? {};
     expect(ejemplos['medicion']?.value).toEqual(EJEMPLO_CUERPO_CON_MEDICION);
     expect(EJEMPLO_CUERPO_CON_MEDICION).toEqual(caso('medicion_200')?.peticion.cuerpo);
-  });
-
-  it('el ejemplo con contactos cumple el validador real y esta en la operacion (contrato v5)', () => {
-    expect(() => validarSincronizacionHpp(EJEMPLO_CUERPO_CON_CONTACTO)).not.toThrow();
-    const ejemplos = operacion?.requestBody.content['application/json'].examples ?? {};
-    expect(ejemplos['contacto']?.value).toEqual(EJEMPLO_CUERPO_CON_CONTACTO);
-  });
-
-  it('el ejemplo con actuaciones es el del contrato (v6, con `causas`) y cumple el validador real', () => {
-    expect(() => validarSincronizacionHpp(EJEMPLO_CUERPO_CON_ACTUACION)).not.toThrow();
-    const ejemplos = operacion?.requestBody.content['application/json'].examples ?? {};
-    expect(ejemplos['actuacion']?.value).toEqual(EJEMPLO_CUERPO_CON_ACTUACION);
-    expect(EJEMPLO_CUERPO_CON_ACTUACION).toEqual(caso('actuacion_200')?.peticion.cuerpo);
-  });
-
-  it('el ejemplo con causas 4T y segunda linea es el del contrato v7 y cumple el validador real', () => {
-    expect(() => validarSincronizacionHpp(EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA)).not.toThrow();
-    const ejemplos = operacion?.requestBody.content['application/json'].examples ?? {};
-    expect(ejemplos['causasYSegundaLinea']?.value).toEqual(
-      EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA,
-    );
-    expect(EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA).toEqual(
-      caso('actuacion_causas_200')?.peticion.cuerpo,
-    );
-  });
-
-  it('la descripcion explica las causas 4T, la segunda linea y el despliegue conjunto (v7)', () => {
-    for (const texto of [
-      'DIAGNOSTICO_4T',
-      'EVITAR_HIPOTERMIA',
-      'HPP_SEGUNDA_LINEA',
-      'COMPRESION_EXTERNA_DE_LA_AORTA',
-      'BALON_HEMOSTATICO',
-      '`causas`',
-      '`mat_seleccion`',
-      'version 7',
-    ]) {
-      expect(operacion?.description).toContain(texto);
-    }
-  });
-
-  it('el esquema distingue el evento de actuacion por su clase y sus codigos, sin dosis ni datos de la paciente', () => {
-    const texto = JSON.stringify(operacion?.requestBody.content['application/json'].schema);
-    expect(texto).toContain('ACTUACION');
-    expect(texto).toContain('HPP_AB_CDE');
-    expect(texto).toContain('MISOPROSTOL');
-    expect(texto).toContain('INTRARRECTAL');
-    expect(texto).toContain('dosisOrdinal');
-    expect(operacion?.description).toContain('`ACTUACION`');
-    expect(operacion?.description).toContain('ERROR_DE_REGISTRO');
-    expect(operacion?.description).toContain('hasta 200 eventos de actuacion');
-  });
-
-  it('el esquema distingue el evento de contacto por su clase y su motivo, sin datos de la paciente', () => {
-    const texto = JSON.stringify(operacion?.requestBody.content['application/json'].schema);
-    expect(texto).toContain('CONTACTO');
-    expect(texto).toContain('CONFIRMACION_HPP');
-    expect(texto).toContain('ESTADIO');
-    expect(operacion?.description).toContain('`CONTACTO`');
-    expect(operacion?.description).toContain('hasta 50');
   });
 
   it('el esquema del cuerpo distingue el evento de inicio del de medicion por su clase', () => {

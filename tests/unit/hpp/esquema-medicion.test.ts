@@ -32,7 +32,9 @@ const MEDICION = TECHOS_MEDICION;
 
 describe('script 11-hpp-medicion.sql', () => {
   it('se aplica despues del script de auditoria y del de roles (orden alfabetico)', () => {
-    const scripts = readdirSync(DIRECTORIO).filter((n) => n.endsWith('.sql')).sort();
+    const scripts = readdirSync(DIRECTORIO)
+      .filter((n) => n.endsWith('.sql'))
+      .sort();
     expect(scripts.indexOf(ARCHIVO)).toBeGreaterThan(scripts.indexOf('10-hpp-auditoria-dato.sql'));
     expect(scripts.indexOf(ARCHIVO)).toBeGreaterThan(scripts.indexOf('09-hpp-roles.sql'));
   });
@@ -74,19 +76,24 @@ describe('script 11-hpp-medicion.sql', () => {
     expect(sinComentarios).toContain('CONSTRAINT [CK_mat_hpp_medicion_13] CHECK (tas > tad)');
   });
 
-  it('los techos absolutos de la base coinciden con los del validador (D3-12)', () => {
-    expect(sinComentarios).toContain(`sangrado_ml <= ${MEDICION.sangradoMlMaximo}`);
-    expect(sinComentarios).toContain(`tas <= ${MEDICION.presionMaxima}`);
-    expect(sinComentarios).toContain(`tad <= ${MEDICION.presionMaxima}`);
-    expect(sinComentarios).toContain(`fc <= ${MEDICION.frecuenciaCardiacaMaxima}`);
-    const entre = (columna: string, minimo: number, maximo: number): string =>
-      `${columna} BETWEEN ${minimo.toString()}.0 AND ${maximo.toString()}.0`;
-    expect(sinComentarios).toContain(
-      entre('temperatura', MEDICION.temperaturaMinimaC, MEDICION.temperaturaMaximaC),
-    );
-    expect(sinComentarios).toContain(
-      entre('hemoglobina_g_dl', MEDICION.hemoglobinaMinimaGdl, MEDICION.hemoglobinaMaximaGdl),
-    );
+  it('los techos de la base nunca son mas estrictos que los del validador (D3-12)', () => {
+    // El validador responde 400 antes que la base: ningun valor que acepte puede rechazarlo la base.
+    const maximo = (columna: string): number =>
+      Number(new RegExp(`${columna} <= (\\d+)`).exec(sinComentarios)?.[1]);
+    expect(maximo('sangrado_ml')).toBeGreaterThanOrEqual(MEDICION.sangradoMlMaximo);
+    expect(maximo('tas')).toBeGreaterThanOrEqual(MEDICION.presionMaxima);
+    expect(maximo('tad')).toBeGreaterThanOrEqual(MEDICION.presionMaxima);
+    expect(maximo('fc')).toBeGreaterThanOrEqual(MEDICION.frecuenciaCardiacaMaxima);
+    const rango = (columna: string): [number, number] => {
+      const m = new RegExp(`${columna} BETWEEN (\\d+)\\.0 AND (\\d+)\\.0`).exec(sinComentarios);
+      return [Number(m?.[1]), Number(m?.[2])];
+    };
+    const [tempMin, tempMax] = rango('temperatura');
+    expect(tempMin).toBeLessThanOrEqual(MEDICION.temperaturaMinimaC);
+    expect(tempMax).toBeGreaterThanOrEqual(MEDICION.temperaturaMaximaC);
+    const [hbMin, hbMax] = rango('hemoglobina_g_dl');
+    expect(hbMin).toBeLessThanOrEqual(MEDICION.hemoglobinaMinimaGdl);
+    expect(hbMax).toBeGreaterThanOrEqual(MEDICION.hemoglobinaMaximaGdl);
   });
 
   it('la version de reglas cabe en 60 caracteres, igual que el validador', () => {

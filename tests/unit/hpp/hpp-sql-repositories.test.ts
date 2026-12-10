@@ -244,7 +244,7 @@ describe('repositorio de atenciones', () => {
       motivoCorreccion: 'Error',
       inicio: { complejidad: 'BAJA', nacimientoFecha: null, pesoKg: null },
     });
-    expect(eventos.consultas[0]?.sql).toContain("e.clase IN ('HPP_INICIO', 'HPP_MEDICION', 'HPP_ACTIVACION', 'CONTACTO', 'ACTUACION')");
+    expect(eventos.consultas[0]?.sql).toContain("e.clase IN ('HPP_INICIO', 'HPP_MEDICION')");
     expect(eventos.consultas[0]?.sql).toContain('CONVERT(char(10), i.nacimiento_fecha, 23)');
   });
 
