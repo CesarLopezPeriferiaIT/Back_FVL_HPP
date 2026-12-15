@@ -72,7 +72,7 @@ describe('lectura de eventos con mediciones', () => {
     const sql = consultas[0]?.sql ?? '';
     expect(sql).toContain('LEFT JOIN dbo.mat_hpp_inicio AS i ON i.evento_id = e.id');
     expect(sql).toContain('LEFT JOIN dbo.mat_hpp_medicion AS m ON m.evento_id = e.id');
-    expect(sql).toContain("e.clase IN ('HPP_INICIO', 'HPP_MEDICION', 'HPP_ACTIVACION', 'CONTACTO', 'ACTUACION')");
+    expect(sql).toContain("e.clase IN ('HPP_INICIO', 'HPP_MEDICION')");
     expect(sql).toContain('ORDER BY e.sucedido_en, e.id');
     expect(consultas[0]?.parametros).toEqual({ visitaId: uuidDePrueba(1, 'b') });
   });

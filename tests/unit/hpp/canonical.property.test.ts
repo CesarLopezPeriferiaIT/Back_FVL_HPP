@@ -111,7 +111,7 @@ describe('cuerpo canonico', () => {
         if (!original) {
           return;
         }
-        // Cambio propio de cada clase: el detalle de inicio, el de la medicion, el de la activacion, el del contacto o el de la actuacion.
+        // Cambio propio de cada clase: el detalle de inicio o el de la medicion.
         const cambiarDetalle = (evento: EventoDto): EventoDto => {
           if (evento.clase === 'HPP_INICIO') {
             return {
@@ -122,32 +122,9 @@ describe('cuerpo canonico', () => {
               },
             };
           }
-          if (evento.clase === 'HPP_MEDICION') {
-            return {
-              ...evento,
-              medicion: { ...evento.medicion, sangradoMl: evento.medicion.sangradoMl + 1 },
-            };
-          }
-          if (evento.clase === 'CONTACTO') {
-            return {
-              ...evento,
-              contacto: {
-                motivo: evento.contacto.motivo === 'ESTADIO' ? 'CONFIRMACION_HPP' : 'ESTADIO',
-              },
-            };
-          }
-          if (evento.clase === 'ACTUACION') {
-            return {
-              ...evento,
-              actuacion: { ...evento.actuacion, realizada: !evento.actuacion.realizada },
-            };
-          }
           return {
             ...evento,
-            activacion: {
-              ...evento.activacion,
-              equipoDefinido: !evento.activacion.equipoDefinido,
-            },
+            medicion: { ...evento.medicion, sangradoMl: evento.medicion.sangradoMl + 1 },
           };
         };
         const detalle = cambiarDetalle(original);

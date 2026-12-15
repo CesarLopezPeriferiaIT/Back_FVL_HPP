@@ -2,7 +2,7 @@
  * Generadores de fast-check para el cuerpo de sincronizacion de la atencion HPP.
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.0
+ * @version 1.1.0
  */
 import fc, { type Arbitrary } from 'fast-check';
 import type {
@@ -12,26 +12,17 @@ import type {
   Complejidad,
   EstadoDto,
   EstadoVisita,
-  EventoActivacionDto,
-  EventoActuacionDto,
-  EventoContactoDto,
   EventoInicioDto,
   EventoMedicionDto,
   MedicionDto,
 } from '../../src/domain/hpp/types.js';
 import {
-  CAUSAS_4T,
-  CODIGOS_ACTUACION,
-  CODIGOS_ACTUACION_MEDICAMENTO,
-  DOMINIO_DE_CODIGO_ACTUACION,
   ESTADOS_HEMOGLOBINA,
   LLENADOS_CAPILARES,
   METODOS_MEDICION,
-  MOTIVOS_CONTACTO,
   PERFUSIONES,
   SENSORIOS,
   TIEMPOS_SANGRADO,
-  VIAS_ACTUACION,
 } from '../../src/domain/hpp/types.js';
 
 const dos = (n: number): string => n.toString().padStart(2, '0');
@@ -158,95 +149,6 @@ export const eventoMedicion = (): Arbitrary<EventoMedicionDto> =>
     }),
   );
 
-/** Texto del lider que cumple la regla del contrato v4: una linea de 1 a 40 caracteres, sin espacios de mas. */
-export const liderTexto = (): Arbitrary<string> =>
-  fc
-    .array(
-      fc.constantFrom('Dra.', 'Perez', 'Jefe', 'ginecologia', 'Marta', 'Gómez', 'Ñandú', 'turno 2', 'Dr', 'López'),
-      { minLength: 1, maxLength: 4 },
-    )
-    .map((palabras) => palabras.join(' '))
-    .filter((texto) => texto.length <= 40);
-
-/** Evento HPP_ACTIVACION original: no corrige a otro y no lleva version de parametros ni de contenido. */
-export const eventoActivacion = (): Arbitrary<EventoActivacionDto> =>
-  fc
-    .record({
-      id: uuidV4(),
-      sucedidoEn: fechaIso(),
-      equipoDefinido: fc.boolean(),
-      lider: fc.option(liderTexto(), { nil: null }),
-    })
-    .map(
-      (e): EventoActivacionDto => ({
-        id: e.id,
-        clase: 'HPP_ACTIVACION',
-        sucedidoEn: e.sucedidoEn,
-        parametroVersionId: null,
-        contenidoVersionId: null,
-        corrigeEventoId: null,
-        motivoCorreccion: null,
-        activacion: { equipoDefinido: e.equipoDefinido, lider: e.lider },
-      }),
-    );
-
-/** Evento CONTACTO con el Hospital Padrino: nunca corrige a otro y no lleva version de parametros ni de contenido. */
-export const eventoContacto = (): Arbitrary<EventoContactoDto> =>
-  fc
-    .record({
-      id: uuidV4(),
-      sucedidoEn: fechaIso(),
-      motivo: fc.constantFrom(...MOTIVOS_CONTACTO),
-    })
-    .map(
-      (e): EventoContactoDto => ({
-        id: e.id,
-        clase: 'CONTACTO',
-        sucedidoEn: e.sucedidoEn,
-        parametroVersionId: null,
-        contenidoVersionId: null,
-        corrigeEventoId: null,
-        motivoCorreccion: null,
-        contacto: { motivo: e.motivo },
-      }),
-    );
-
-/**
- * Evento ACTUACION (un registro): el codigo del catalogo, la via solo para el misoprostol y el numero de
- * la administracion solo para los medicamentos; no corrige a otro ni lleva versiones.
- */
-export const eventoActuacion = (): Arbitrary<EventoActuacionDto> =>
-  fc
-    .record({
-      id: uuidV4(),
-      sucedidoEn: fechaIso(),
-      codigo: fc.constantFrom(...CODIGOS_ACTUACION),
-      via: fc.constantFrom(...VIAS_ACTUACION),
-      dosisOrdinal: fc.integer({ min: 1, max: 200 }),
-      // Las causas 4T, en cualquier orden: la huella canonica las ordena (v7).
-      causas: fc.shuffledSubarray([...CAUSAS_4T]),
-    })
-    .map((e): EventoActuacionDto => {
-      const medicamento = (CODIGOS_ACTUACION_MEDICAMENTO as readonly string[]).includes(e.codigo);
-      return {
-        id: e.id,
-        clase: 'ACTUACION',
-        sucedidoEn: e.sucedidoEn,
-        parametroVersionId: null,
-        contenidoVersionId: null,
-        corrigeEventoId: null,
-        motivoCorreccion: null,
-        actuacion: {
-          dominio: DOMINIO_DE_CODIGO_ACTUACION[e.codigo],
-          codigo: e.codigo,
-          realizada: true,
-          via: e.codigo === 'MISOPROSTOL' ? e.via : null,
-          dosisOrdinal: medicamento ? e.dosisOrdinal : null,
-          causas: e.codigo === 'DIAGNOSTICO_4T' ? e.causas : null,
-        },
-      };
-    });
-
 /** Lista de estados con `orden` 1..n y sin identificadores repetidos. */
 const estados = (): Arbitrary<EstadoDto[]> =>
   fc
@@ -304,8 +206,7 @@ export const auditoriaDe = (eventos: readonly { id: string }[]): Arbitrary<Audit
 
 /**
  * Atencion valida: identificadores unicos, estados ordenados, entre 1 y 6 eventos de inicio con su
- * auditoria, de 0 a 4 mediciones, de 0 a 3 eventos de activacion y de 0 a 3 contactos con el Hospital Padrino
- * y de 0 a 4 actuaciones (pasos A-B-C y dosis).
+ * auditoria y de 0 a 4 mediciones.
  */
 export const atencion = (): Arbitrary<AtencionDto> =>
   fc
@@ -333,24 +234,6 @@ export const atencion = (): Arbitrary<AtencionDto> =>
       fc
         .array(eventoMedicion(), { maxLength: 4 })
         .map((mediciones): AtencionDto => ({ ...a, eventos: [...a.eventos, ...mediciones] }))
-        .filter((c) => new Set(c.eventos.map((e) => e.id)).size === c.eventos.length),
-    )
-    .chain((a) =>
-      fc
-        .array(eventoActivacion(), { maxLength: 3 })
-        .map((activaciones): AtencionDto => ({ ...a, eventos: [...a.eventos, ...activaciones] }))
-        .filter((c) => new Set(c.eventos.map((e) => e.id)).size === c.eventos.length),
-    )
-    .chain((a) =>
-      fc
-        .array(eventoContacto(), { maxLength: 3 })
-        .map((contactos): AtencionDto => ({ ...a, eventos: [...a.eventos, ...contactos] }))
-        .filter((c) => new Set(c.eventos.map((e) => e.id)).size === c.eventos.length),
-    )
-    .chain((a) =>
-      fc
-        .array(eventoActuacion(), { maxLength: 4 })
-        .map((actuaciones): AtencionDto => ({ ...a, eventos: [...a.eventos, ...actuaciones] }))
         .filter((c) => new Set(c.eventos.map((e) => e.id)).size === c.eventos.length),
     );
 

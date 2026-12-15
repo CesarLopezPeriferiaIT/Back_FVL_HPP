@@ -10,18 +10,10 @@
  * Esta capa no depende de Express ni de mssql.
  *
  * @author Jorge Vidal Orozco
- * @version 1.4.0
+ * @version 1.1.0
  */
 import { sha256 } from '../../shared/crypto.js';
-import { CAUSAS_4T } from './types.js';
-import type {
-  AtencionDto,
-  AuditoriaDto,
-  Causa4T,
-  EstadoDto,
-  EventoDto,
-  MedicionDto,
-} from './types.js';
+import type { AtencionDto, AuditoriaDto, EstadoDto, EventoDto, MedicionDto } from './types.js';
 
 const FECHA_ISO = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -75,17 +67,7 @@ const normalizarMedicion = (medicion: MedicionDto): MedicionDto => ({
   versionReglas: medicion.versionReglas,
 });
 
-/** Las causas 4T en el orden del catalogo y sin repetir: dos envios con las mismas causas dan la misma huella. */
-const causasCanonicas = (causas: readonly Causa4T[] | null): Causa4T[] | null =>
-  causas === null ? null : CAUSAS_4T.filter((causa) => causas.includes(causa));
-
-/**
- * Forma normalizada de un evento: fecha canonica y solo las claves del contrato de su clase. Un
- * evento de inicio y uno de medicion siguen teniendo exactamente la forma de las versiones 2 y 3 del
- * contrato, de modo que su huella no cambia; el de activacion es de la version 4, el de contacto con
- * el Hospital Padrino, de la version 5, el de actuacion (pasos A-B-C), de la version 6, y las causas 4T y
- * las medidas de segunda linea de ese mismo evento, de la version 7.
- */
+/** Forma normalizada de un evento: fecha canonica y solo las claves del contrato de su clase. */
 export const normalizarEvento = (evento: EventoDto): EventoDto => {
   const comunes = {
     id: evento.id,
@@ -97,33 +79,6 @@ export const normalizarEvento = (evento: EventoDto): EventoDto => {
   };
   if (evento.clase === 'HPP_MEDICION') {
     return { ...comunes, clase: 'HPP_MEDICION', medicion: normalizarMedicion(evento.medicion) };
-  }
-  if (evento.clase === 'HPP_ACTIVACION') {
-    return {
-      ...comunes,
-      clase: 'HPP_ACTIVACION',
-      activacion: {
-        equipoDefinido: evento.activacion.equipoDefinido,
-        lider: evento.activacion.lider,
-      },
-    };
-  }
-  if (evento.clase === 'CONTACTO') {
-    return { ...comunes, clase: 'CONTACTO', contacto: { motivo: evento.contacto.motivo } };
-  }
-  if (evento.clase === 'ACTUACION') {
-    return {
-      ...comunes,
-      clase: 'ACTUACION',
-      actuacion: {
-        dominio: evento.actuacion.dominio,
-        codigo: evento.actuacion.codigo,
-        realizada: evento.actuacion.realizada,
-        via: evento.actuacion.via,
-        dosisOrdinal: evento.actuacion.dosisOrdinal,
-        causas: causasCanonicas(evento.actuacion.causas),
-      },
-    };
   }
   return {
     ...comunes,

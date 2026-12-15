@@ -6,7 +6,7 @@
  * que el servicio acepta.
  *
  * @author Jorge Vidal Orozco
- * @version 1.3.0
+ * @version 1.1.0
  */
 import { z } from 'zod';
 import type {
@@ -21,10 +21,6 @@ import type {
 import type { AppConfig } from '../config/env.js';
 import { sincronizacionHppSchema } from './validators/hpp.validators.js';
 import {
-  EJEMPLO_CUERPO_CON_ACTIVACION,
-  EJEMPLO_CUERPO_CON_ACTUACION,
-  EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA,
-  EJEMPLO_CUERPO_CON_CONTACTO,
   EJEMPLO_CUERPO_CON_MEDICION,
   EJEMPLO_CUERPO_SINCRONIZACION,
   EJEMPLO_RESPUESTA_APLICADA,
@@ -307,50 +303,6 @@ export const documentoOpenApi = (config: AppConfig): OpenAPIObject => {
             'g/dL). Una medicion no se corrige ni se borra: una ya guardada que llega distinta ',
             'responde 422 `HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 mediciones. La ',
             'app envia siempre el cuerpo completo, con todas sus mediciones.',
-            '',
-            'La activacion del equipo (UoW-HU-11, contrato v4) viaja como evento `HPP_ACTIVACION` con ',
-            'el detalle `activacion`: `equipoDefinido` (el «Hecho» de P-07; la hora es la del evento) ',
-            'y `lider`, una linea opcional de hasta 40 caracteres con el nombre o el rol (letras, ',
-            "digitos, espacios y `. , ' ( ) / -`; en `null` si no se escribio). El primer evento no ",
-            'corrige a otro; cada cambio posterior es un evento nuevo que corrige al anterior. No ',
-            'lleva version de parametros ni de contenido. Cada cambio del lider queda en `auditoria` ',
-            'con el campo `LIDER`. Una atencion admite hasta 100 eventos de activacion.',
-            '',
-            'El contacto con el Hospital Padrino (UoW-HU-13, contrato v5) viaja como evento ',
-            '`CONTACTO` con el detalle `contacto`: `motivo`, que dice a que aviso responde el «Hecho» ',
-            '(`CONFIRMACION_HPP` en P-05, `ESTADIO` en P-07); la hora es la del evento. No viaja ',
-            'ningun dato de la paciente ni el numero marcado: la app solo deja constancia de la hora. ',
-            'Un contacto nunca corrige a otro evento ni lleva version de parametros o de contenido, y ',
-            'no se modifica: uno ya guardado que llega distinto responde 422 `HPP_EVENTO_MODIFICADO`. ',
-            'Una atencion admite varios, hasta 50. La app y el servidor deben desplegarse juntos: ',
-            'un servidor anterior a la version 5 rechaza la clase `CONTACTO` con 400.',
-            '',
-            'Los pasos A-B-C del protocolo de estadio y sus medicamentos (UoW-HU-14, contrato v6) ',
-            'viajan como eventos `ACTUACION` con el detalle `actuacion`: `dominio` (`HPP_AB_CDE`; ',
-            '`HPP_SEGUNDA_LINEA` desde la version 7), `codigo` del catalogo, `realizada`, `via` (solo el misoprostol: ',
-            '`SUBLINGUAL` o `INTRARRECTAL`) y `dosisOrdinal` (solo los medicamentos: el numero de la ',
-            'administracion). La hora es la del evento y la dosis es la del protocolo: no viaja. Un ',
-            'registro es `realizada: true` y no corrige a otro; un error nunca se borra: se anula con ',
-            'un evento nuevo `realizada: false` que senala al registro equivocado del mismo envio ',
-            '(`corrigeEventoId`), con el mismo codigo, via y numero, y con el motivo fijo ',
-            '`ERROR_DE_REGISTRO`; cada registro se anula a lo mas una vez. No lleva version de ',
-            'parametros ni de contenido y uno ya guardado que llega distinto responde 422 ',
-            '`HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 eventos de actuacion. Un ',
-            'servidor anterior a la version 6 rechaza la clase `ACTUACION` con 400.',
-            '',
-            'El diagnostico diferencial 4T, evitar la hipotermia y las medidas ante «NO hay control del ',
-            'sangrado» (UoW-HU-15 y UoW-HU-16, contrato v7) viajan en el mismo evento `ACTUACION`: el ',
-            'paso D es `DIAGNOSTICO_4T` y el paso E `EVITAR_HIPOTERMIA` (dominio `HPP_AB_CDE`); el TANN, ',
-            'la compresion externa de la aorta y el balon hemostatico (`TANN`, ',
-            '`COMPRESION_EXTERNA_DE_LA_AORTA`, `BALON_HEMOSTATICO`) usan el dominio `HPP_SEGUNDA_LINEA`; ',
-            'un codigo solo vale en su dominio. El detalle `actuacion` lleva ahora la clave `causas`, ',
-            'obligatoria: es `null` en todo evento salvo en la seleccion de causas del diagnostico 4T, ',
-            'donde es la lista de causas marcadas (`TONO`, `TRAUMA`, `TEJIDO`, `TROMBINA`, sin repetir, ',
-            'y vacia si se desmarcaron todas). Cada cambio de la seleccion es un evento nuevo y vale la ',
-            'ultima por hora; una seleccion no se anula (si se anula el «Hecho» del paso D). El servidor ',
-            'guarda las causas en `mat_seleccion` (una fila por causa, con su respuesta) y las devuelve ',
-            'en el orden del catalogo. La app y el servidor deben desplegarse juntos: un servidor ',
-            'anterior a la version 7 rechaza `causas` y el dominio `HPP_SEGUNDA_LINEA` con 400.',
           ].join('\n'),
           security: seguridadApiKeyYUsuario,
           parameters: [
@@ -378,24 +330,6 @@ export const documentoOpenApi = (config: AppConfig): OpenAPIObject => {
             medicion: {
               summary: 'Agrega una medicion confirmada (evento HPP_MEDICION) y avanza a P05.',
               value: EJEMPLO_CUERPO_CON_MEDICION,
-            },
-            activacion: {
-              summary: 'Define al lider y marca «Hecho» (eventos HPP_ACTIVACION) en P07.',
-              value: EJEMPLO_CUERPO_CON_ACTIVACION,
-            },
-            contacto: {
-              summary: 'Registra dos contactos con el Hospital Padrino (eventos CONTACTO) en P07.',
-              value: EJEMPLO_CUERPO_CON_CONTACTO,
-            },
-            actuacion: {
-              summary:
-                'Registra pasos A-B-C y dosis, y anula un registro equivocado (eventos ACTUACION) en P08.',
-              value: EJEMPLO_CUERPO_CON_ACTUACION,
-            },
-            causasYSegundaLinea: {
-              summary:
-                'Registra las causas 4T, los pasos D y E y las medidas de segunda linea (eventos ACTUACION) en P09.',
-              value: EJEMPLO_CUERPO_CON_CAUSAS_Y_SEGUNDA_LINEA,
             },
           }),
           responses: {

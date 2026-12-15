@@ -6,20 +6,14 @@
  * Tambien trae constructores de atenciones y envios de prueba.
  *
  * @author Jorge Vidal Orozco
- * @version 1.2.0
+ * @version 1.1.0
  */
 import { CarreraDeEscritura } from '../../src/domain/hpp/errors.js';
 import type { RepositoriosHpp, UnitOfWork } from '../../src/domain/hpp/ports.js';
 import type {
-  ActivacionDto,
   AtencionDto,
   AuditoriaDto,
-  ActuacionDto,
-  ContactoDto,
   EstadoDto,
-  EventoActivacionDto,
-  EventoActuacionDto,
-  EventoContactoDto,
   EventoDto,
   EventoInicioDto,
   EventoMedicionDto,
@@ -526,119 +520,6 @@ export const conMedicion = (
   ...atencion,
   pasoActual: 'P05',
   eventos: [...atencion.eventos, eventoMedicionDePrueba(n, minuto, extra)],
-});
-
-/** Detalle de activacion de prueba: lider escrito y «Hecho» aun sin marcar. */
-export const activacionDePrueba = (extra: Partial<ActivacionDto> = {}): ActivacionDto => ({
-  equipoDefinido: false,
-  lider: 'Dra. Perez (ginecologia)',
-  ...extra,
-});
-
-/** Evento de activacion de prueba (contrato v4); `n` distingue el identificador y `minuto` la hora. */
-export const eventoActivacionDePrueba = (
-  n = 1,
-  minuto = 55,
-  extra: Partial<ActivacionDto> = {},
-  corrige: { id: string; motivo: string } | null = null,
-): EventoActivacionDto => ({
-  id: uuidDePrueba(n, '7'),
-  clase: 'HPP_ACTIVACION',
-  sucedidoEn: `2026-12-03T15:${minuto.toString().padStart(2, '0')}:00.000-05:00`,
-  parametroVersionId: null,
-  contenidoVersionId: null,
-  corrigeEventoId: corrige === null ? null : corrige.id,
-  motivoCorreccion: corrige === null ? null : corrige.motivo,
-  activacion: activacionDePrueba(extra),
-});
-
-/** Agrega un evento de activacion a la atencion (el manejo de P-07). */
-export const conActivacion = (
-  atencion: AtencionDto,
-  n = 1,
-  minuto = 55,
-  extra: Partial<ActivacionDto> = {},
-  corrige: { id: string; motivo: string } | null = null,
-): AtencionDto => ({
-  ...atencion,
-  eventos: [...atencion.eventos, eventoActivacionDePrueba(n, minuto, extra, corrige)],
-});
-
-/** Detalle de contacto de prueba: el aviso de la confirmacion de P-05. */
-export const contactoDePrueba = (extra: Partial<ContactoDto> = {}): ContactoDto => ({
-  motivo: 'CONFIRMACION_HPP',
-  ...extra,
-});
-
-/** Evento de contacto con el Hospital Padrino de prueba (contrato v5; su prefijo '6' no choca con el de la medicion); `n` distingue el identificador y `minuto` la hora. */
-export const eventoContactoDePrueba = (
-  n = 1,
-  minuto = 50,
-  extra: Partial<ContactoDto> = {},
-): EventoContactoDto => ({
-  id: uuidDePrueba(n, '6'),
-  clase: 'CONTACTO',
-  sucedidoEn: `2026-12-03T15:${minuto.toString().padStart(2, '0')}:00.000-05:00`,
-  parametroVersionId: null,
-  contenidoVersionId: null,
-  corrigeEventoId: null,
-  motivoCorreccion: null,
-  contacto: contactoDePrueba(extra),
-});
-
-/** Agrega un evento de contacto con el Hospital Padrino a la atencion (el «Hecho» de P-05 o P-07). */
-export const conContacto = (
-  atencion: AtencionDto,
-  n = 1,
-  minuto = 50,
-  extra: Partial<ContactoDto> = {},
-): AtencionDto => ({
-  ...atencion,
-  eventos: [...atencion.eventos, eventoContactoDePrueba(n, minuto, extra)],
-});
-
-/** Detalle de actuacion de prueba: el paso de la via aerea (sin via, numero de administracion ni causas). */
-export const actuacionDePrueba = (extra: Partial<ActuacionDto> = {}): ActuacionDto => ({
-  dominio: 'HPP_AB_CDE',
-  codigo: 'VIA_AEREA_PERMEABLE',
-  realizada: true,
-  via: null,
-  dosisOrdinal: null,
-  causas: null,
-  ...extra,
-});
-
-/**
- * Evento de actuacion de prueba (contrato v6; su prefijo '5' no choca con los de las otras clases);
- * `n` distingue el identificador y `minuto` la hora. Con `corrige` es la anulacion de ese registro
- * (`realizada: false`, con el motivo fijo).
- */
-export const eventoActuacionDePrueba = (
-  n = 1,
-  minuto = 52,
-  extra: Partial<ActuacionDto> = {},
-  corrige: { id: string } | null = null,
-): EventoActuacionDto => ({
-  id: uuidDePrueba(n, '5'),
-  clase: 'ACTUACION',
-  sucedidoEn: `2026-12-03T15:${minuto.toString().padStart(2, '0')}:00.000-05:00`,
-  parametroVersionId: null,
-  contenidoVersionId: null,
-  corrigeEventoId: corrige?.id ?? null,
-  motivoCorreccion: corrige === null ? null : 'ERROR_DE_REGISTRO',
-  actuacion: actuacionDePrueba({ realizada: corrige === null, ...extra }),
-});
-
-/** Agrega un evento de actuacion (un paso A-B-C, una dosis o la anulacion de un registro) a la atencion. */
-export const conActuacion = (
-  atencion: AtencionDto,
-  n = 1,
-  minuto = 52,
-  extra: Partial<ActuacionDto> = {},
-  corrige: { id: string } | null = null,
-): AtencionDto => ({
-  ...atencion,
-  eventos: [...atencion.eventos, eventoActuacionDePrueba(n, minuto, extra, corrige)],
 });
 
 /** Envio de prueba con clave, usuario e instalacion fijos salvo que se indique otra cosa. */
