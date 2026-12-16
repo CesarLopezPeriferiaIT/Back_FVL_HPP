@@ -14,7 +14,7 @@ Este servicio **no emite credenciales**: las emite login y aqui solo se verifica
 | Tema               | Quien lo hace                                                                                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | API Key            | Login la emite (`/installations/register`) y guarda su hash en `dbo.api_key`. HPP la busca por hash y exige `hpp:sync`.   |
-| Token de acceso    | Login lo firma. HPP lo verifica con el mismo `JWT_ACCESS_SECRET`, emisor (`JWT_ISSUER`) y audiencia (`JWT_AUDIENCE`).      |
+| Token de acceso    | Login lo firma en RS256. HPP solo lo verifica con la llave pública (`JWT_PUBLIC_KEY`), emisor (`JWT_ISSUER`) y audiencia (`JWT_AUDIENCE`). |
 | Base de datos      | La misma. Login es dueno de `db/init/00` a `06` (cuentas, catalogos, API Key); HPP, de `07` en adelante.                    |
 | Usuario de la base | Distinto: HPP usa su propio usuario, miembro del rol `hpp_app` (`db/init/09-hpp-roles.sql`).                                |
 

@@ -8,7 +8,7 @@ Express 5 + TypeScript (ESM, strict) **HPP microservice** for Fundacion Valle de
 
 Cross-service contract with `Back_FVL_Login` (change both or neither):
 
-- **Access token**: HPP only *verifies* it (`src/domain/token-service.ts`, HS256) with the same `JWT_ACCESS_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE`, and checks `purpose: 'access'` and the `sub`, `email`, `sid` claims. It never signs one (tests sign with `tests/helpers/token-de-prueba.ts`).
+- **Access token**: HPP only *verifies* it (`src/domain/token-service.ts`, RS256) with only Login's public key (`JWT_PUBLIC_KEY` / `JWT_PUBLIC_KEY_FILE`, selected by the token's `kid`) plus `JWT_ISSUER` and `JWT_AUDIENCE`; HS256 with a shared `JWT_ACCESS_SECRET` is a deprecated transition path, rejected in `prd`, and checks `purpose: 'access'` and the `sub`, `email`, `sid` claims. It never signs one (tests sign with `tests/helpers/token-de-prueba.ts`).
 - **API key**: issued by login, stored as SHA-256 in `dbo.api_key`; HPP only reads it (`api-key.repository.ts`) and requires the `hpp:sync` permission (`PERMISOS.hppSync`).
 - **Database**: same SQL Server database. Login owns `db/init/00`–`06` (accounts, catalogs, API keys); this repo owns `07` onward. HPP tables have foreign keys to `dbo.usuario` and `dbo.catalogo_municipio`, so `npm run db:init` refuses to run if login's tables are missing.
 
@@ -22,7 +22,7 @@ Cross-service contract with `Back_FVL_Login` (change both or neither):
 - `npm run test:coverage` — enforces 80% lines/functions/branches/statements.
 - `npm run verify` — typecheck + lint + coverage.
 - `npm run db:init` — applies `db/init/07`–`09` to the database in `DB_DATABASE` (never creates it). SQL Server integration tests (`tests/integration/hpp-sql.test.ts`) are skipped unless `HPP_TEST_DB_HOST` is set.
-- Copy `.env.example` to `.env` (never versioned); compose needs `JWT_ACCESS_SECRET`, `DB_USER`, `DB_PASSWORD`. Compose maps the API to host port 3001 so it can run next to login (3000).
+- Copy `.env.example` to `.env` (never versioned); compose needs `DB_USER`, `DB_PASSWORD` and `JWT_PUBLIC_KEY` (Login's public key; generate a dev pair with `npm run llaves:generar` in `Back_FVL_Login`). Compose maps the API to host port 3001 so it can run next to login (3000).
 
 ## Architecture
 

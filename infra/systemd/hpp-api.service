@@ -9,7 +9,9 @@
 #   /etc/hpp/hpp-api.env    valores NO secretos (APP_ENV, DB_SERVER, DB_DATABASE, ...)
 #   /etc/hpp/certs/         certificado de la autoridad de la base, solo lectura
 # Secretos del tiempo de ejecucion (los crea el agente desde el gestor de secretos, nunca la imagen
-# ni el repositorio): podman secret hpp_jwt_access_secret, hpp_db_user y hpp_db_password.
+# ni el repositorio): podman secret hpp_jwt_public_key (llave publica de login, en PEM; no es
+# secreta pero se entrega igual desde el gestor para que coincida con la privada vigente),
+# hpp_db_user y hpp_db_password. HPP no recibe ningun secreto de firma: no puede emitir tokens.
 #
 # El tiempo de ejecucion candidato es Podman. Con Docker, cambie `podman` por `docker` y reemplace
 # `--secret` por `--env-file` apuntando a un archivo 0600 que aprovisione el agente.
@@ -41,7 +43,8 @@ ExecStart=/usr/bin/podman run --name hpp-api --rm --init \
   --env NODE_OPTIONS=--max-old-space-size=1536 \
   --env NODE_EXTRA_CA_CERTS=/etc/hpp/certs/db-ca.pem \
   --volume /etc/hpp/certs:/etc/hpp/certs:ro \
-  --secret hpp_jwt_access_secret,type=env,target=JWT_ACCESS_SECRET \
+  --secret hpp_jwt_public_key,type=mount,target=hpp_jwt_public_key,mode=0444 \
+  --env JWT_PUBLIC_KEY_FILE=/run/secrets/hpp_jwt_public_key \
   --secret hpp_db_user,type=env,target=DB_USER \
   --secret hpp_db_password,type=env,target=DB_PASSWORD \
   --health-cmd "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/health" \

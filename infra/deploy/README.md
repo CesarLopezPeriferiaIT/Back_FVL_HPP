@@ -58,15 +58,16 @@ Las **credenciales** nunca van en ese archivo ni en el repositorio: se entregan 
 
 ## 4. Secretos del tiempo de ejecución del servicio
 
-La unidad `systemd/hpp-api.service` lee tres secretos de Podman. Los crea el agente de aprovisionamiento desde el gestor de secretos, en cada anfitrión, **sin pasar por el repositorio ni por la imagen**:
+La unidad `systemd/hpp-api.service` lee tres secretos de Podman (uno es la llave pública de los tokens). Los crea el agente de aprovisionamiento desde el gestor de secretos, en cada anfitrión, **sin pasar por el repositorio ni por la imagen**:
 
 ```bash
 # En cada anfitrión, con el valor leído del gestor de secretos (ejemplo con una variable):
-printf '%s' "$VALOR" | sudo podman secret create --replace hpp_jwt_access_secret -
-# Igual para hpp_db_user y hpp_db_password.
+sudo podman secret create --replace hpp_jwt_public_key /ruta/a/public.pem   # llave pública de login
+printf '%s' "$VALOR" | sudo podman secret create --replace hpp_db_user -
+# Igual para hpp_db_password.
 ```
 
-`hpp_jwt_access_secret` debe tener **el mismo valor** que el secreto de firma de tokens de `Back_FVL_Login`: este servicio solo verifica los tokens que emite login. Rotarlo obliga a rotarlo en los dos servicios a la vez (si no, las sesiones vigentes dejan de ser válidas en HPP). `hpp_db_user` y `hpp_db_password` son del usuario propio de este servicio (miembro del rol `hpp_app`), no los de login.
+`hpp_jwt_public_key` es la **llave pública** que corresponde a la privada con la que `Back_FVL_Login` firma los tokens (RS256). Es pública, pero debe coincidir con la privada vigente: este servicio solo verifica los tokens que emite login y **no tiene ninguna llave de firma**, así que no puede fabricar un token. Para rotar el par sin cortar sesiones, el archivo puede traer dos llaves PEM seguidas (la nueva y la anterior); se deja la anterior hasta que venza el último token firmado con ella y luego se vuelve a crear el secreto solo con la nueva. Si algún ambiente todavía usa el secreto HS256 compartido (`JWT_ACCESS_SECRET`, obsoleto y no admitido en `prd`), retírelo en cuanto pase la vida útil del token. `hpp_db_user` y `hpp_db_password` son del usuario propio de este servicio (miembro del rol `hpp_app`), no los de login.
 
 Rotar un secreto es cambiarlo en el gestor, volver a crearlo con `--replace` y reiniciar la unidad (`sudo systemctl restart hpp-api`); no cambia código ni imagen.
 

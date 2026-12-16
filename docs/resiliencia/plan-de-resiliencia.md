@@ -84,7 +84,9 @@ Cada escenario tiene su prueba. «Dónde» indica el ambiente; «Cuándo», la f
 
 - **Qué se espera:** se rota el secreto en el gestor, se vuelve a crear con `podman secret create
   --replace` en cada anfitrión y se reinicia la unidad: **no cambia código ni imagen**. Un secreto
-  de acceso (`JWT_ACCESS_SECRET`) cierra las sesiones vigentes.
+  de acceso en HS256 (`JWT_ACCESS_SECRET`, obsoleto) cierra las sesiones vigentes. Con RS256, una llave
+  privada de login comprometida se reemplaza por un par nuevo (`kid` nuevo en el JWKS): los tokens
+  firmados con la llave anterior dejan de valer en cuanto se retira de la lista de llaves públicas.
 - **Alarmas:** AL-13 (rotación vencida).
 - **Prueba:** rotar el secreto en `qas` siguiendo `infra/deploy/README.md` (sección 4) y medir el
   tiempo; verificar que el servicio vuelve a `/health/ready` y que las apps vuelven a iniciar sesión.

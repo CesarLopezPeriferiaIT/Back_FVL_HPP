@@ -6,6 +6,10 @@ coverage/
 .env.*
 !.env.example
 *.asc
+*.pem
+*.key
+*.p12
+.keys/
 _lineamientos.txt
 .DS_Store
 *.tsbuildinfo

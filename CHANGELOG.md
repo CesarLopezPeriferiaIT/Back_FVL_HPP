@@ -6,6 +6,9 @@ Los cambios relevantes de este proyecto se documentan en este archivo, conforme 
 
 ### Agregado
 
+-Verificación de los tokens de acceso en RS256 con solo la llave pública de login: `JWT_PUBLIC_KEY` o `JWT_PUBLIC_KEY_FILE` (una o varias llaves PEM; se elige por el `kid` del token, lo que permite rotar sin cortar sesiones). Este servicio ya no necesita ningún secreto de firma y no puede emitir tokens. En `prd` es obligatoria.
+-El resumen de arranque (`configSegura`) indica con qué se verifica (`jwtVerificacion`, `jwtLlavesPublicas`) sin mostrar llaves.
+-`.gitignore` ignora también `*.pem`, `*.key`, `*.p12` y `.keys/`.
 -Repositorio propio del microservicio HPP (`Back_FVL_HPP`), separado de `Back_FVL_Login`: un microservicio por área de negocio. Este servicio no emite credenciales; valida la API Key (permiso `hpp:sync`, tabla `dbo.api_key`) y el token de acceso (mismo `JWT_ACCESS_SECRET`, emisor y audiencia) que emite login. Comparte con login la base de datos: login es dueño de `db/init/00` a `06` y este servicio de `07` en adelante.
 -Sincronización de la atención de hemorragia posparto: `PUT /hpp/atenciones/{atencionId}` (permiso `hpp:sync`, Bearer, cabecera `Idempotency-Key`) con 201/200/409/400/401/403/413/415/422/429/503. Solo agrega estados y eventos, es idempotente por clave, detecta conflictos por versión (`versionBase`, 8 bytes en base64) y guarda todo en una transacción (`src/domain/hpp/`, `src/infrastructure/database/hpp-unit-of-work.ts`). Un envío repetido ya aplicado responde 200 con la misma versión.
 -Esquema HPP en SQL Server: `db/init/07-hpp-core-schema.sql`, `08-hpp-schema-version.sql` y `09-hpp-roles.sql` (restricciones FK y CK, sin ningún campo de identidad de la paciente). `npm run db:init` aplica solo estos scripts, los anota en `dbo.schema_version` con su huella y se detiene si faltan las tablas de login (`dbo.usuario`, `dbo.catalogo_municipio`, `dbo.api_key`); nunca crea la base. El rol `hpp_app` solo puede leer `dbo.api_key`.
@@ -26,6 +29,8 @@ Los cambios relevantes de este proyecto se documentan en este archivo, conforme 
 
 ### Cambiado
 
+-`JWT_ACCESS_SECRET` (HS256 compartido con login) queda **obsoleto**: es opcional, solo sirve como transición (acepta los HS256 aún vigentes) y no se admite en `prd`. Con él este servicio podría fabricar tokens válidos. Sin llave pública ni secreto el servicio no arranca.
+-Despliegue: la unidad `hpp-api.service` monta el secreto de Podman `hpp_jwt_public_key` (archivo) en lugar de `hpp_jwt_access_secret`; `infra/deploy/README.md` §4, el plan de resiliencia (S6) y `docker-compose.yml` actualizados. Los ambientes ya aprovisionados deben crear `hpp_jwt_public_key` antes de desplegar esta versión.
 -**Cambio incompatible del cuerpo del `PUT` (aún sin versión publicada):** `inicio` exige `nacimientoFecha` y `pesoKg` y la atención exige `auditoria`; la app y el servicio se publican juntos.
 -`docker-compose.yml`: el servicio escucha en el puerto 3001 del anfitrión (login usa el 3000) y ya no incluye una base local; para una base local use el compose de `Back_FVL_Login`.
 -El manejador de errores traduce los errores del lector de cuerpos (413, 400, 415) al formato común y añade `Retry-After` a los 503. En producción (`prd`) el registro de un error 500 no incluye la traza.

@@ -5,13 +5,17 @@
  * la longitud minima, porque los lineamientos prohiben valores por omision en los ambientes de
  * despliegue.
  *
- * Este servicio comparte con `Back_FVL_Login` el secreto de los tokens de acceso (`JWT_ACCESS_SECRET`),
- * el emisor y la audiencia, y la base de datos: los tres deben coincidir con los de login.
+ * Este servicio verifica los tokens de acceso que firma `Back_FVL_Login` con su llave privada
+ * (RS256): aqui solo se configura la llave publica (`JWT_PUBLIC_KEY` o `JWT_PUBLIC_KEY_FILE`), de
+ * modo que este servicio no puede emitir tokens. El emisor, la audiencia y la base de datos deben
+ * coincidir con los de login.
  *
  * @author Jorge Vidal Orozco
  * @version 1.0.0
  */
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
+import { cargarPublica, separarPublicas } from '../domain/jwt-keys.js';
 
 /** Ambientes en los que puede ejecutarse el servicio. */
 export type Ambiente = 'dev' | 'qas' | 'prd';
@@ -35,13 +39,24 @@ const listaSeparadaSchema = z
 /** Tope absoluto del cuerpo de sincronizacion: una configuracion mayor se considera un error. */
 const MAXIMO_CUERPO_BYTES = 10 * 1_048_576;
 
+/** Una variable vacia (por ejemplo `VAR=` en un compose) cuenta como no definida. */
+const vacioComoNoDefinido = (valor: unknown): unknown => (valor === '' ? undefined : valor);
+const textoOpcional = z.preprocess(vacioComoNoDefinido, z.string().optional());
+
 const envSchema = z.object({
   APP_ENV: ambienteSchema.default('dev'),
   API_VERSION: z.coerce.number().int().positive().default(1),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
 
-  // Deben coincidir con los de Back_FVL_Login: este servicio solo verifica los tokens que emite.
-  JWT_ACCESS_SECRET: z.string().min(32),
+  // Llave publica RSA (PEM) de Back_FVL_Login, por JWT_PUBLIC_KEY o por JWT_PUBLIC_KEY_FILE (ruta
+  // de un archivo, p. ej. un secreto montado). Puede traer varias llaves en PEM seguidas: la
+  // vigente y la anterior durante una rotacion. Debe coincidir con la privada de login.
+  JWT_PUBLIC_KEY: textoOpcional,
+  JWT_PUBLIC_KEY_FILE: textoOpcional,
+  // OBSOLETO: verificacion HS256 con el secreto compartido de login. Solo como transicion y no
+  // en prd. Con el secreto, este servicio podria fabricar tokens validos.
+  JWT_ACCESS_SECRET: z.preprocess(vacioComoNoDefinido, z.string().min(32).optional()),
+  // Deben coincidir con los de Back_FVL_Login.
   JWT_ISSUER: z.string().min(1).default('fvl-login'),
   JWT_AUDIENCE: z.string().min(1).default('fvl-clients'),
 
@@ -91,7 +106,10 @@ export interface AppConfig {
   apiVersion: number;
   port: number;
   jwt: {
-    accessSecret: string;
+    /** Llaves publicas RSA en PEM con las que se verifican los tokens RS256. */
+    publicKeys: string[];
+    /** @deprecated Secreto HS256 compartido; solo como transicion y nunca en prd. */
+    accessSecret?: string | undefined;
     issuer: string;
     audience: string;
   };
@@ -132,11 +150,12 @@ export interface AppConfig {
  * Transforma el resultado validado del esquema de variables de entorno en la configuracion
  * tipada que consume el resto de la aplicacion.
  */
-const toAppConfig = (valores: z.infer<typeof envSchema>): AppConfig => ({
+const toAppConfig = (valores: z.infer<typeof envSchema>, publicKeys: string[]): AppConfig => ({
   ambiente: valores.APP_ENV,
   apiVersion: valores.API_VERSION,
   port: valores.PORT,
   jwt: {
+    publicKeys,
     accessSecret: valores.JWT_ACCESS_SECRET,
     issuer: valores.JWT_ISSUER,
     audience: valores.JWT_AUDIENCE,
@@ -174,6 +193,66 @@ const toAppConfig = (valores: z.infer<typeof envSchema>): AppConfig => ({
   logLevel: valores.LOG_LEVEL,
 });
 
+const errorDeConfiguracion = (detalle: string): Error =>
+  new Error(`Configuracion de entorno invalida: ${detalle}`);
+
+const mensajeDe = (error: unknown): string => (error instanceof Error ? error.message : 'error');
+
+/** Entrega el valor de una variable o el contenido del archivo que indica su variable `_FILE`. */
+const textoOArchivo = (
+  nombre: string,
+  directo: string | undefined,
+  archivo: string | undefined,
+): string | undefined => {
+  if (directo !== undefined && archivo !== undefined) {
+    throw errorDeConfiguracion(`defina ${nombre} o ${nombre}_FILE, no las dos`);
+  }
+  if (archivo === undefined) return directo;
+  try {
+    return readFileSync(archivo, 'utf8');
+  } catch {
+    throw errorDeConfiguracion(`no se pudo leer el archivo de ${nombre}_FILE`);
+  }
+};
+
+/**
+ * Resuelve y valida las llaves publicas de verificacion. En prd la verificacion RS256 es
+ * obligatoria y el secreto HS256 no se admite.
+ */
+const resolverLlavesPublicas = (valores: z.infer<typeof envSchema>): string[] => {
+  const texto = textoOArchivo(
+    'JWT_PUBLIC_KEY',
+    valores.JWT_PUBLIC_KEY,
+    valores.JWT_PUBLIC_KEY_FILE,
+  );
+  const secreto = valores.JWT_ACCESS_SECRET;
+
+  if (texto === undefined && secreto === undefined) {
+    throw errorDeConfiguracion(
+      'defina JWT_PUBLIC_KEY (o JWT_PUBLIC_KEY_FILE) con la llave publica de login',
+    );
+  }
+  if (valores.APP_ENV === 'prd' && (texto === undefined || secreto !== undefined)) {
+    throw errorDeConfiguracion(
+      'en prd los tokens se verifican con JWT_PUBLIC_KEY (RS256) y JWT_ACCESS_SECRET no se admite',
+    );
+  }
+  if (texto === undefined) return [];
+
+  const llaves = separarPublicas(texto);
+  if (llaves.length === 0) {
+    throw errorDeConfiguracion('JWT_PUBLIC_KEY no trae ninguna llave publica en PEM');
+  }
+  for (const pem of llaves) {
+    try {
+      cargarPublica(pem, 'JWT_PUBLIC_KEY');
+    } catch (error) {
+      throw errorDeConfiguracion(mensajeDe(error));
+    }
+  }
+  return llaves;
+};
+
 /**
  * Lee y valida la configuracion desde el entorno del proceso.
  *
@@ -189,7 +268,7 @@ export const loadConfig = (source: NodeJS.ProcessEnv = process.env): AppConfig =
     throw new Error(`Configuracion de entorno invalida: ${detalle}`);
   }
 
-  const config = toAppConfig(resultado.data);
+  const config = toAppConfig(resultado.data, resolverLlavesPublicas(resultado.data));
 
   if (config.db.poolMin > config.db.poolMax) {
     throw new Error('Configuracion de entorno invalida: DB_POOL_MIN no puede superar DB_POOL_MAX');
@@ -206,6 +285,13 @@ export const configSegura = (config: AppConfig): Record<string, string | number 
   ambiente: config.ambiente,
   apiVersion: config.apiVersion,
   port: config.port,
+  jwtVerificacion: [
+    config.jwt.publicKeys.length > 0 ? 'RS256' : '',
+    config.jwt.accessSecret === undefined ? '' : 'HS256-obsoleto',
+  ]
+    .filter((algoritmo) => algoritmo !== '')
+    .join('+'),
+  jwtLlavesPublicas: config.jwt.publicKeys.length,
   dbPoolMin: config.db.poolMin,
   dbPoolMax: config.db.poolMax,
   dbEncrypt: config.db.encrypt,

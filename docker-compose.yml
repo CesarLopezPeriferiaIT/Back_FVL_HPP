@@ -16,7 +16,11 @@ services:
       # La conexion a la base de datos sale tambien del .env: servidor, puerto, base de datos,
       # usuario, contrasena, cifrado y confianza en el certificado. La base es la misma de
       # Back_FVL_Login: para una base local, levantela con el compose de ese repositorio.
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?defina JWT_ACCESS_SECRET en el archivo .env}
+      # Verificacion RS256: la llave publica de login en PEM (entre comillas en el .env, con los
+      # saltos como \n). Sin ella el servicio no arranca; JWT_ACCESS_SECRET (HS256) es obsoleto y
+      # vale solo como transicion fuera de prd.
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
       DB_USER: ${DB_USER:?defina DB_USER en el archivo .env}
       DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD en el archivo .env}
     ports:

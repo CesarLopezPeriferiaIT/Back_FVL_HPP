@@ -24,7 +24,7 @@ inventario). **No instala la imagen ni crea secretos**: eso es del agente de des
 
 ## 2. Reglas
 
-- **Ningún secreto pasa por Ansible.** `JWT_ACCESS_SECRET`, `DB_USER` y `DB_PASSWORD` se crean como secretos de Podman (`infra/deploy/README.md`, sección 4); el token
+- **Ningún secreto pasa por Ansible.** la llave pública de los tokens (`hpp_jwt_public_key`), `DB_USER` y `DB_PASSWORD` se crean como secretos de Podman (`infra/deploy/README.md`, sección 4); el token
   del colector de registros y la contraseña del rol de respaldo viven en archivos `0600` que crea
   el gestor de secretos.
 - **No se escriben valores reales en el repositorio.** Haga una copia privada del inventario con los
