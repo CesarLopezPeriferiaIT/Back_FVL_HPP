@@ -6,7 +6,7 @@
  * que el servicio acepta.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.2.0
  */
 import { z } from 'zod';
 import type {
@@ -303,6 +303,9 @@ export const documentoOpenApi = (config: AppConfig): OpenAPIObject => {
             'g/dL). Una medicion no se corrige ni se borra: una ya guardada que llega distinta ',
             'responde 422 `HPP_EVENTO_MODIFICADO`. Una atencion admite hasta 200 mediciones. La ',
             'app envia siempre el cuerpo completo, con todas sus mediciones.',
+            '',
+            'El aviso «Probabilidad de muerte» (HU-09, HUHPP_007) es solo informativo en la app: ',
+            'no agrega eventos, claves de `medicion`, validaciones ni respuestas a este contrato.',
           ].join('\n'),
           security: seguridadApiKeyYUsuario,
           parameters: [

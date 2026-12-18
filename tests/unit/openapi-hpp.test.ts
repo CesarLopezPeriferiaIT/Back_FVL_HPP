@@ -3,8 +3,9 @@
  * ejemplos que cumplen el validador real y coinciden con el contrato compartido con la app.
  *
  * @author Jorge Vidal Orozco
- * @version 1.1.0
+ * @version 1.2.0
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { documentoOpenApi } from '../../src/http/openapi.js';
 import {
@@ -167,6 +168,21 @@ describe('OpenAPI del PUT de sincronizacion', () => {
     const esquemas = (documento.components as { schemas: Record<string, unknown> }).schemas;
     expect(esquemas['RespuestaSincronizacion']).toBeDefined();
     expect(esquemas['RespuestaConflictoSincronizacion']).toBeDefined();
+  });
+
+  it('documenta que HU-09 (Probabilidad de muerte) no cambia el contrato de sincronizacion', () => {
+    expect(operacion?.description).toContain(
+      'El aviso «Probabilidad de muerte» (HU-09, HUHPP_007) es solo informativo en la app',
+    );
+    const cuerpo = JSON.stringify(operacion?.requestBody.content['application/json'].schema);
+    expect(cuerpo).not.toMatch(/muerte|fibrinogeno|deficit/i);
+  });
+
+  it('el documento publicado en docs/openapi.json coincide con el generado', () => {
+    const publicado = JSON.parse(
+      readFileSync(new URL('../../docs/openapi.json', import.meta.url), 'utf-8'),
+    ) as { paths: Record<string, { put?: { description: string } }> };
+    expect(publicado.paths[rutaPut]?.put?.description).toBe(operacion?.description);
   });
 
   it('publica la sonda de disponibilidad sin autenticacion', () => {
